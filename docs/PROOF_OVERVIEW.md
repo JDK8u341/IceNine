@@ -1,8 +1,8 @@
 # 详细研究导览、形式化证明与开放边界报告
 
-本文档为 [IceNine](../README.md) 仓库中全部 **30 个 Lean 4 形式化主模块（54 个库文件，240 条核心定理）** 与配套原创计算研究的中文数学总览，完整呈现：
-1. 全部已严格形式化证明的 20 组核心定理及证明逻辑；
-2. 独立零-SAT-信任验证证书与原创计算实验（`φ₃≥ρ`、`p₂` 密度 `0.507033`、零对称 `p₂/p₁` 自修复 LRAT、`5×5`/`7×7` 完备分析、`VVB` 燃烧波、随机汤簇展开与扩张器淬灭）；
+本文档为 [IceNine](../README.md) 仓库中全部 **36 个 Lean 4 形式化主模块（68 个库文件，287 条核心定理）** 与配套原创计算研究的中文数学总览，完整呈现：
+1. 全部已严格形式化证明的 25 组核心定理及证明逻辑；
+2. 独立零-SAT-信任验证证书与原创计算实验（`φ₃/φ₄ ≥ ρ`、`p₂` 密度新纪录 `0.506176`、`φ₂^(p₂) ≥ 0.890007·ρ_avg`、`H64v6` 4 条全 `2^{36}` 缝零缺口认证、正交半平面 `T=2` 无 `'111'` 稀疏剥离、`VVB` 矩形清零、随机汤精确反应代数与 `280/280` 无限平面 Switch Engine 淬灭）；
 3. 面对五大核心开放问题时各条攻击路线的具体数学障碍，以及距离完全解决所欠缺的精确引理（详见持续更新的 [RESEARCH_LOG.md](RESEARCH_LOG.md)）。
 
 ---
@@ -30,65 +30,68 @@
 
 ---
 
-## 三、对抗性黑洞/死核/可重燃/超稳定逻辑结构与大族通用有限支撑湮灭（Modules 9–14, 16, 18–20, 27）
+## 三、对抗性黑洞/死核/可重燃/超稳定逻辑结构、半平面可控性/关联抽象域障碍与大族通用湮灭（Modules 9–14, 16, 18–20, 27, 36）
 
 1. **精确逻辑分离与结构阻碍（[BlackHoleObstructions.lean](../IceNineLife/BlackHoleObstructions.lean), [DeadCoreAndObliteration.lean](../IceNineLife/DeadCoreAndObliteration.lean), [SharpObstructions.lean](../IceNineLife/SharpObstructions.lean)）**：
    - 严格建立 $B \implies D$（康托空间 Baire 纲一致死核 `blackHole_has_uniform_dead_core`）、$R \iff \neg D$、$R \implies \neg B$，并在一般各向同性元胞自动机 `toyRule`、空心盾牌与无镜像人字墙中严格证伪反方向 $D \not\Rightarrow B$；
    - 证明有限支撑永不有限步全灭、全平面 `6×6` 必达性、环面有限步全灭、高度/宽度 $\le 3$ 与对角宽 $\le 3$ 无黑洞模式、Kleene 三值 $c/2$ 侵蚀下界及其在周期 7 行波 `waveP7_kleene3_half_c_sharp` 上的绝对锐利性、实心盒 $R+1$ 过挤地平线、`3×3` 全部 512 核 `T=2` 完全可控、以及**通用有限支撑重燃原理**（`finiteSupport_annihilation_reignitable_at`, `finiteSupport_annihilation_not_blackHole`）。
-2. **四轴窄带全灭（[Height2Annihilation.lean](../IceNineLife/Height2Annihilation.lean), [Diag2Annihilation.lean](../IceNineLife/Diag2Annihilation.lean), [FiniteSupportCaps.lean](../IceNineLife/FiniteSupportCaps.lean), [Diag3UniversalAnnihilation.lean](../IceNineLife/Diag3UniversalAnnihilation.lean)）**：
+2. **任意半平面 2 步普遍可控性与任意关联抽象域侵蚀障碍（[HalfPlaneControlAndErosion.lean](../IceNineLife/HalfPlaneControlAndErosion.lean)）**：
+   - 基于 `strictNat` 强制求值的 256 路并行 SWAR 纯内核引擎，穷举覆核全部 $32,768$ 种未知右半平面边界态，证明左外侧仅存在精确 **3 个** 固定 2 步通用灭杀模式（`halfPlane_2step_universal_kill`）与精确 **17 个** 固定 2 步通用重燃模式（`halfPlane_2step_universal_reignite`），且 $T=1$ 绝对不可重燃（`halfPlane_1step_cannot_reignite_sharp`）；
+   - 由此推出：**一切**可靠抽象域（无论保留多少细胞间相关性！）在半平面边界上均必遭受 $v \ge c/2$ 边际侵蚀（`any_sound_abstract_domain_halfPlane_c2_erosion`）；
+   - 进一步在四分之一平面角点证明全部 16 种 `2×2` 局部态均可在 1 步由外部实现（`quarterPlane_1step_full2x2_realizable`），迫使一切可靠的 $M_{2\times 2}$ 关联域在角点遭受**光速 $v = c$ 彻底侵蚀至 $\top = \text{0xFFFF}$**（`any_sound_m2x2_quarterPlane_corner_speed_c_erosion`）。
+3. **四轴窄带全灭（[Height2Annihilation.lean](../IceNineLife/Height2Annihilation.lean), [Diag2Annihilation.lean](../IceNineLife/Diag2Annihilation.lean), [FiniteSupportCaps.lean](../IceNineLife/FiniteSupportCaps.lean), [Diag3UniversalAnnihilation.lean](../IceNineLife/Diag3UniversalAnnihilation.lean)）**：
    - 高度/宽度 $\le 2$：83 态极小 NFA 2 步全平面清零（时间最优：`height2_T1_impossible`）；高度 $\le 1$ 具真有限支撑 1 步盲端帽；
-   - **45° 主/反对角宽 $\le 3$ 通用真有限支撑全灭**：证明无条件 45° 半平面 $T=1$ 剥离定理（`universal_diagHalfPlane_T1_peel`），一次性证明**全部任意长 45° 主/反对角宽 $\le 3$ 有限构型均存在真有限支撑全灭器**，从而全面排除其成为超稳定、永久死核与黑洞模式；同时严格证明**正交半平面 $T=1$ 剥离器绝对不存在**（`no_orth_halfplane_T1_peeler`），精确刻画了生命游戏 45° 轴与正交轴的本质几何不对称性。
-3. **二维高密度方块阵列与稀疏灰烬云全灭（[Pitch4LatticeAnnihilation.lean](../IceNineLife/Pitch4LatticeAnnihilation.lean), [Pitch3FiniteAnnihilation.lean](../IceNineLife/Pitch3FiniteAnnihilation.lean), [SparseAshAndClusters.lean](../IceNineLife/SparseAshAndClusters.lean), [Pitch3UniversalAnnihilation.lean](../IceNineLife/Pitch3UniversalAnnihilation.lean)）**：
-   - 任意 $n\times m$ Pitch-4 方块阵列与任意稀疏方块云（`any_sparse_block_cloud_finiteSupport_annihilable`）的滑翔机齐射全灭；
-   - 攻克 **`15×15` 25 方块 Pitch-3 阵列**（双滑翔机 88 步链式反应全灭），并进一步通过偶矩形链式波与一般奇/偶矩形构造，完成**任意二维 $n\times m$ Pitch-3 方块阵列的通用真有限支撑全灭定理**（`pitch3_rect_array_finiteSupport_annihilable`），全面排除整个无限二维族成为超稳定、永久死核或黑洞模式！
+   - **45° 主/反对角宽 $\le 3$ 通用真有限支撑全灭**：无条件 45° 半平面 $T=1$ 剥离定理（`universal_diagHalfPlane_T1_peel`）一次性排除全部任意长 45° 主/反对角宽 $\le 3$ 构型成为超稳定、永久死核与黑洞模式，并与**正交半平面 $T=1$ 剥离不可能**（`no_orth_halfplane_T1_peeler`）形成严格几何分离。
+4. **二维高密度方块阵列与稀疏灰烬云全灭（[Pitch4LatticeAnnihilation.lean](../IceNineLife/Pitch4LatticeAnnihilation.lean), [Pitch3FiniteAnnihilation.lean](../IceNineLife/Pitch3FiniteAnnihilation.lean), [SparseAshAndClusters.lean](../IceNineLife/SparseAshAndClusters.lean), [Pitch3UniversalAnnihilation.lean](../IceNineLife/Pitch3UniversalAnnihilation.lean)）**：
+   - 任意 $n\times m$ Pitch-4 方块阵列、任意稀疏方块云、`15×15` 25 方块 Pitch-3 阵列，以及**任意二维 $n\times m$ Pitch-3 方块阵列**（`pitch3_rect_array_finiteSupport_annihilable`）的通用真有限支撑全灭。
 
 ---
 
-## 四、Dave Greene 自修复晶体阻碍与全局静物/周期 2 放电理论（Modules 15, 21–25, 28–29）
+## 四、Dave Greene 自修复晶体阻碍、高 $T$ 纯内核 LRAT16 证伪与全局静物/周期 2 放电理论（Modules 15, 21–25, 28–29, 31–34）
 
 1. **无周期假设全局 1 步与 2 步 1-比特自修复普遍不可能（[SelfHealingObstructions.lean](../IceNineLife/SelfHealingObstructions.lean), [TwoStepSelfHealing.lean](../IceNineLife/TwoStepSelfHealing.lean)）**：
-   - 1 步精确二分：双向自修复对任意格局均迫使全死真空；增点自修复静物活邻 $=2$（斑马条纹），删点自修复静物活邻 $=3$（方块）；
-   - **全局 2 步自修复普遍不可能**：基于纯内核 SWAR 三值位板与并行决策树证书（`TwoStepSelfHealingCheckA..D`），在**无任何周期性或有限支撑假设**下证明 `no_2step_1bit_selfHealing_any_grid`，彻底否定一切非空静物与任意周期 $P \ge 1$ 振荡器的 2 步 1-比特自修复；并给出显式 $T=3$ 49 翻转原点与双格见证（`t3_49flip_origin_witness_exists`, `t3_2cell_global_witness_exists`）。
-2. **有限构型角点、1D 条带与偶对称 $D_4$ 自修复证伪（[FiniteCornerAndStripeHealing.lean](../IceNineLife/FiniteCornerAndStripeHealing.lean)）**：
-   - 非空有限静物均不可在 $T \le 5$ 步自修复（`no_nonempty_finite_stillLife_heal_le5`）；
-   - 非空有限周期 2 振荡器均不可在双相位 $T \le 4$ 步自修复（`no_nonempty_finite_p2_bothPhase_heal_le4`）；
-   - 任意一维条带不存在 $T=3$ 自修复（`no_3step_1bit_selfHealing_1D_stripe`）；`7×7` 构型均不可 1 步屏蔽任意外部（`no_7x7_to_5x5_T1_any_exterior`）；
-   - 偶对称 $D_4$ 格局不存在 $T=3, R=2$ 非空自修复（`no_3step_evenD4_R2_selfHealing` + 非空性见证 `evenD4_live_g3_nontrivial`）。
-3. **无周期假设全局静物与周期 2 放电理论（[StillLifeDischarging.lean](../IceNineLife/StillLifeDischarging.lean), [Period2Discharging.lean](../IceNineLife/Period2Discharging.lean), [PolycrystallineDefectEnergy.lean](../IceNineLife/PolycrystallineDefectEnergy.lean)）**：
-   - 形式化 Elkies 静物最大密度 $\rho(S) \le 1/2$、精确 Fubini 1-比特灵敏度恒等式、`VVB` 半平面唯一延拓刚性；
-   - **全局静物锐利 1 步与 2 步脆弱度**：$\phi_1(S) \ge \rho(S)$ 与 $\phi_2(S) \ge \rho(S)$（无周期假设，均由 `HZ`/`HBrick` 精确取等）；
-   - **无周期假设全局周期 2 振荡器密度上界 $\rho_{\text{avg}}^{(p_2)} \le 16/31$** 与 **锐利 1 步脆弱度 $\phi_1^{(p_2)} \ge \rho_{\text{avg}}^{(p_2)}$**。
+   - 1 步精确二分；全局 2 步 1-比特双向自修复必迫使演化结果为全死真空（`no_2step_1bit_selfHealing_any_grid`），直接排除一切非空静物与任意周期 $P \ge 1$ 振荡器；附 $T=3$ 49 翻转原点与双格见证。
+2. **完全逐点局部、零对称零周期 `T = 2` 零出生不可能性与全周期静态坍缩（[AperiodicT2NoBirth.lean](../IceNineLife/AperiodicT2NoBirth.lean)）**：
+   - 将原点 8-Moore 邻域中全部 $C(8,3)=56$ 种 3-活邻域构型经 $D_4$ 归约为 10 个轨道，并由 5 个并行纯内核 LRAT16 证书分片（`AperiodicT2NoBirthCertA..E`）独立 `rfl` 验真，在**无任何对称性、空间周期性、时间周期性或邻格自愈前提**下证明 `no_2step_aperiodic_birth_origin` / `no_2step_aperiodic_birth_cell`；
+   - 推出三大逐点局部推论：单格永久熄灭单调性（`pointwise_2step_selfHealing_dead_stays_dead`）、任意周期 $P\ge 1$ 逐点无振荡与静物坍缩（`allPhase_pointwise_2step_selfHealing_periodic_cell_constant`, `allPhase_pointwise_2step_selfHealing_periodic_grid_is_stillLife`）、以及 2 步逐点自愈扩张前沿不可能性（`no_2step_pointwise_expanding_front`）。
+3. **严格周期-2 双相非对称、`T = 3` 全平面锐度、`even-D₄` 零出生与高 $T$ 对称周期-2 证伪（[Period2LRATHealing.lean](../IceNineLife/Period2LRATHealing.lean)）**：
+   - 纯解析证明偶中心 $D_4$ 中心零出生（`no_evenD4_center_birth`）与偶中心 $D_4$ 周期-2 中心永不振荡（`no_evenD4_p2_center_oscillation`）；
+   - 证明零对称严格周期-2 活相单格与双相 2 步自愈不可能（`no_2step_strict_p2_bothPhase_global` + `blinkerEndpointGrid_strict_p2_origin`），并给出 23 细胞 `(1, 0, 1, 1)` 全平面 $\forall e \in \mathbb{Z}^2$ $T = 3$ 绝对锐度见证（`aperiodic_T3_1011_global_sharp`）；
+   - 通过纯内核 LRAT16 界盒引擎证伪偶中心 $D_4$ 周期-2 的 $T = 5, R = 2$ 自愈（`no_5step_evenD4_p2_R2_selfHealing` + `evenD4BlockGrid_witness`）及奇中心 $D_4$ 周期-2 的 $T = 6, R = 1$（仅 6 翻转！）自愈（`no_6step_oddD4_p2_R1_selfHealing` + `oddD4TubGrid_witness`）。
+4. **有限构型角点、1D 条带与偶对称 $D_4$ $T=3$ 证伪（[FiniteCornerAndStripeHealing.lean](../IceNineLife/FiniteCornerAndStripeHealing.lean)）**：
+   - 非空有限静物均不可在 $T \le 5$ 步自修复；非空有限周期 2 振荡器均不可在双相位 $T \le 4$ 步自修复；1D 条带不存在 $T=3$ 自修复；偶对称 $D_4$ 不存在 $T=3, R=2$ 非空自修复。
+5. **无周期假设全局静物与周期 2 放电理论（[StillLifeDischarging.lean](../IceNineLife/StillLifeDischarging.lean), [Period2Discharging.lean](../IceNineLife/Period2Discharging.lean), [PolycrystallineDefectEnergy.lean](../IceNineLife/PolycrystallineDefectEnergy.lean)）**：
+   - Elkies 静物最大密度 $\rho(S) \le 1/2$、Fubini 灵敏度恒等式、`VVB` 半平面唯一延拓刚性；锐利脆弱度 $\phi_1(S) \ge \rho(S)$、$\phi_2(S) \ge \rho(S)$；周期 2 密度上界 $\rho_{\text{avg}}^{(p_2)} \le 16/31$ 与锐利 1 步脆弱度 $\phi_1^{(p_2)} \ge \rho_{\text{avg}}^{(p_2)}$。
 
 ---
 
-## 五、空洞聚类刚性、随机汤遍历理论与纯内核验证引擎（Modules 17, 23–24, 26, 30）
+## 五、全平面低/高密度簇展开刚性、随机汤遍历理论与纯内核 LRAT16 验证引擎（Modules 17, 23–24, 26, 30–32, 35）
 
-1. **高密度 $p\to 1$ 空洞聚类刚性与奇对称 $D_4$ 中心永死（[HoleClusterRigidity.lean](../IceNineLife/HoleClusterRigidity.lean)）**：
-   - 奇对称 $D_4$ 格局中心在 $t \ge 1$ 永久死亡（`odd_D4_dead_center_forever`）；
-   - 严格证明全活背景中全部 $|H| \le 9$ 空洞聚类（$|H| \le 7, 8, 9$）演化终生有界且最终周期 $\le 2$，而 $|H| = 10$ 首次生成无界逃逸滑翔机（`holes10_glider_unbounded`）——精确刻画 $p\to 1$ 簇展开首阶逃逸阈值！
-2. **随机汤遍历理论与去相关反黑洞判据（[RandomSoupErgodic.lean](../IceNineLife/RandomSoupErgodic.lean)）**：
-   - Borel 可测性基石、真空 0-1 律、单晶及零密度晶界多晶周期晶体零概率、遍历对偶三角；
-   - 新增 Ring-20 / Halo-12 局部活度与去相关反黑洞判据（`summable_activity_refutes_blackHole`, `limsup_density_pos_refutes_blackHole`, `decorrelated_halo12_refutes_blackHole`）。
-3. **纯内核 SWAR 位板与零-Tseitin LRAT 验证引擎（[SwarBitboard.lean](../IceNineLife/SwarBitboard.lean), [SwarTriBitboard.lean](../IceNineLife/SwarTriBitboard.lean), [PureKernelLRAT.lean](../IceNineLife/PureKernelLRAT.lean)）**：
-   - `SwarBitboard` / `SwarTriBitboard`：在纯核心库 `Nat` 上实现 2D 向量化并行二值/三值演化，支撑全部纯内核 `rfl` 穷举；
-   - `PureKernelLRAT`：实现完全通用、零-Tseitin 构造式 B3/S23 素蕴涵生成与纯 RUP 验证主定理 `verifyZeroTseitinLRAT_sound`，为后续将高 $T$ 与零对称 $p_1/p_2$ LRAT 证书直接接入纯内核 `rfl` 认证奠定坚实基础。
+1. **低密度 $p \to 0$ 全平面 $|L| \le 4$ 集群精确灰烬分类（[SmallPClusterExpansion.lean](../IceNineLife/SmallPClusterExpansion.lean)）**：
+   - 在全平面 $\mathbb{Z}^2$（零包围盒、零连通性、零对称性假设）下，证明 $|L| \le 2$ 在 1 步全灭（`atMost2_dies_step1`）、全部 $|L| \le 4$ 构型至迟在统一时刻 $T = 11$ 锁相为周期 $\le 2$（`every_atMost4_period2_ge11`）且灰烬精确分类为 10 种已知形态（`every_atMost4_exact_ash_classification`）；而 $|L| = 5$ 滑翔机首次实现无界逃逸（`glider5_escapes_sharp`，精确锐利阈值！）。
+2. **高密度 $p\to 1$ 空洞聚类刚性与奇对称 $D_4$ 中心永死（[HoleClusterRigidity.lean](../IceNineLife/HoleClusterRigidity.lean)）**：
+   - 奇对称 $D_4$ 中心永死；全活背景中全部 $|H| \le 9$ 空洞聚类终生有界且最终周期 $\le 2$，而 $|H| = 10$ 首次生成无界逃逸滑翔机（`holes10_glider_unbounded`）。
+3. **随机汤遍历理论与去相关反黑洞判据（[RandomSoupErgodic.lean](../IceNineLife/RandomSoupErgodic.lean)）**：
+   - Borel 可测性基石、真空 0-1 律、单晶及零密度晶界多晶周期晶体零概率、遍历对偶三角，以及 Ring-20 / Halo-12 局部活度与去相关反黑洞判据。
+4. **纯内核 SWAR 位板与零-Tseitin 16 叉树 LRAT16 引擎（[SwarBitboard.lean](../IceNineLife/SwarBitboard.lean), [SwarTriBitboard.lean](../IceNineLife/SwarTriBitboard.lean), [PureKernelLRAT.lean](../IceNineLife/PureKernelLRAT.lean), [PureKernelLRAT16.lean](../IceNineLife/PureKernelLRAT16.lean), [PureKernelLRAT16Bounded.lean](../IceNineLife/PureKernelLRAT16Bounded.lean)）**：
+   - 通用零-Tseitin 纯内核 LRAT/RUP 引擎升级为严格自底向上 16 叉树 `T16_4` + 无装箱 50-bit `U16S2` 分块流 + 界盒验证接口 `verifyZeroTseitinLRAT16_sound_box`，直接支撑全部非周期与高 $T$ 对称 LRAT16 证书在纯内核 `rfl` 下高效验证。
 
 ---
 
 ## 六、尚未解决的五大开放目标与精准数学障碍
 
-1. **一般任意尺寸黑洞模式（$B$）与超稳定构型（$S$）存在性**：已全面攻克四轴宽 $\le 2$、45° 宽 $\le 3$、任意 $n\times m$ Pitch-3/Pitch-4 方块阵与任意稀疏方块云，但一般大尺寸任意 2D 构型（如一般 `VVB(M,N)` 满密度静物或任意 `N×N` 核的归纳剥离）仍需构造统一可组合的有限支撑端帽或发现真正的超稳定/黑洞反例。
-2. **随机汤真空 0-1 律的具体取值**：$p\to 1$（$|H|\le 10$）与 $p\to 0$（$|L|\le 5$）精确簇展开以及工程扩张器在稀薄 Blinker 气体中的 100% 淬灭揭示了核心障碍——缺乏控制任意大尺度的自持扩张器无法在稀疏静物/振荡子灰烬中保持 $R_0 > 1$ 的全局概率动力学引理。
-3. **正密度 Voronoi 多晶泡沫与 $T_{\text{heal}} \ge 3$ 步自修复晶体**：已完成 $T \in \{1,2\}$ 全局无周期自修复证伪（Lean 4）、$T \in \{1,2,3\}$ 静物锐利脆弱度 $\phi_T(S) \ge \rho(S)$（$T=1,2$ Lean 4；$T=3$ 独立零信任验毕）与 $T=2$ 零对称严格 $p_2$ 相位非对称（独立零信任验毕），但一般无周期 $T \ge 3$ 双向全局自修复及正密度 Voronoi 多晶泡沫仍待突破。
+1. **一般任意尺寸黑洞模式（$B$）与超稳定构型（$S$）存在性**：已全面攻克四轴宽 $\le 2$、45° 宽 $\le 3$、任意 $n\times m$ Pitch-3/Pitch-4 方块阵与任意稀疏方块云，并在独立验证中攻克 `VVB(M,40)`、`VVB(26,N)`、`15×15` 高密度阵列及 `H64v6` 的 4 条完整 `2^{36}` 接缝，但一般任意尺寸 `N×N` 的无条件通用有限支撑全灭或反例仍待最终闭合。
+2. **随机汤真空 0-1 律的具体取值**：Lean 4 已完成全平面 $p \to 0$（$|L| \le 4$ vs $|L| = 5$）与 $p \to 1$（$|H| \le 9$ vs $|H| = 10$）首阶锐利阈值分类，独立精确计算完成 10 种灰烬反应代数、`p30` Gosper 流 `2/3` 定理与 `280/280` 无限平面 Switch Engine 指数淬灭，但严格排除任意大尺度未知自持扩张器在稀疏灰烬中实现 $R_0 > 1$ 的全局概率引理仍未建立。
+3. **正密度 Voronoi 多晶泡沫与 $T_{\text{heal}} \ge 3$ 步自修复晶体**：已完成 $T \in \{1,2\}$ 全局及逐点无周期自修复证伪（Lean 4）、$T \in \{1,2,3,4\}$ 静物锐利脆弱度 $\phi_T(S) \ge \rho(S)$（$T=1,2$ Lean 4；$T=3,4$ 独立零信任验毕）与 $T = 5, 6$ 对称周期-2 自愈证伪（Lean 4），但一般无周期 $T \ge 3$ 双向全局自修复及正密度 Voronoi 多晶泡沫仍待突破。
 
 ---
 
 ## 七、公理与可信计算基审计
 
-运行 [VerifyAxioms.lean](../VerifyAxioms.lean) 可由 Lean 4 内核逐一核验全部 **240 条核心定理** 的底层公理依赖：
+运行 [VerifyAxioms.lean](../VerifyAxioms.lean) 可由 Lean 4 内核逐一核验全部 **287 条核心定理** 的底层公理依赖：
 
 ```bash
 lake env lean VerifyAxioms.lean
 ```
 
-全部 240 条定理仅依赖 Lean 4 内核的三条标准公理（或其子集）：`propext`、`Classical.choice`、`Quot.sound`；零 `sorryAx`、零自定义公理、零反射求值公理（`Lean.ofReduceBool`）、零源码禁用关键字。
+全部 287 条定理仅依赖 Lean 4 内核的三条标准公理（或其子集）：`propext`、`Classical.choice`、`Quot.sound`；零 `sorryAx`、零自定义公理、零反射求值公理（`Lean.ofReduceBool`）、零源码禁用关键字。

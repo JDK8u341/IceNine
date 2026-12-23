@@ -290,3 +290,60 @@ open IceNineLife
 #print axioms lookupCellLit_sound
 #print axioms loadCoreClauses_sound
 #print axioms verifyZeroTseitinLRAT_sound
+
+-- 21. 严格 16 叉树纯内核 LRAT16 引擎与界盒接口
+#print axioms forceT16_eq
+#print axioms rupHints4_sound
+#print axioms runLratPow16_sound
+#print axioms unpack_packKeyU
+#print axioms verifyZeroTseitinLRAT16_sound
+#print axioms verifyZeroTseitinLRAT16_sound_bounded
+#print axioms verifyZeroTseitinLRAT16_sound_box
+
+-- 22. 非周期 T = 2 零出生逐点自愈不可能性、单调熄灭、全周期 P ≥ 1 静态坍缩与扩张前沿障碍
+#print axioms no_2step_aperiodic_birth_origin
+#print axioms no_2step_aperiodic_birth_cell
+#print axioms no_2step_aperiodic_001_origin
+#print axioms pointwise_2step_selfHealing_dead_stays_dead
+#print axioms allPhase_pointwise_2step_selfHealing_periodic_cell_constant
+#print axioms allPhase_pointwise_2step_selfHealing_periodic_grid_is_stillLife
+#print axioms no_2step_pointwise_expanding_front
+#print axioms vacuum_satisfies_allPhase_pointwise_2step_selfHealing
+
+-- 23. 非周期 (1, 0, 1) 与严格周期-2 双相自愈、T = 3 全平面锐度、even-D₄ 中心零出生与高 T 对称周期-2 自愈证伪
+#print axioms no_evenD4_center_birth
+#print axioms no_evenD4_p2_center_oscillation
+#print axioms no_2step_aperiodic_101_origin
+#print axioms no_2step_aperiodic_101_cell
+#print axioms no_2step_strict_p2_live_cell
+#print axioms no_2step_strict_p2_bothPhase_cell
+#print axioms no_2step_strict_p2_bothPhase_global
+#print axioms blinkerEndpointGrid_strict_p2_origin
+#print axioms aperiodic_T3_1011_global_sharp
+#print axioms no_5step_evenD4_p2_R2_selfHealing
+#print axioms evenD4BlockGrid_witness
+#print axioms no_6step_oddD4_p2_R1_selfHealing
+#print axioms no_6step_oddD4_p2_R1_ball_selfHealing
+#print axioms oddD4TubGrid_witness
+
+-- 24. 低密度 p → 0 全平面 |L| ≤ 4 集群精确灰烬分类、统一 T = 11 锁相与 |L| = 5 滑翔机锐利阈值
+#print axioms atMost2_dies_step1
+#print axioms atMost3_eventually_period2
+#print axioms every_atMost4_settle_and_ash
+#print axioms every_atMost4_eventually_period2
+#print axioms every_atMost4_period2_ge11
+#print axioms every_atMost4_exact_ash_classification
+#print axioms glider5_step4_translate
+#print axioms glider5_evolve_4k
+#print axioms glider5_escapes_sharp
+
+-- 25. 任意半平面 2 步普遍可控性、任意可靠抽象域 v ≥ c/2 边际侵蚀与四分之一平面 M_{2×2} 关联域 v = c 角点侵蚀障碍
+#print axioms halfPlane_2step_universal_kill
+#print axioms halfPlane_2step_universal_reignite
+#print axioms halfPlane_2step_full_control_any_boundary
+#print axioms halfPlane_1step_cannot_reignite_sharp
+#print axioms any_sound_abstract_domain_halfPlane_c2_erosion
+#print axioms quarterPlane_1step_full2x2_realizable
+#print axioms quarterPlane_1step_vertEdge_realizable
+#print axioms quarterPlane_1step_horizEdge_realizable
+#print axioms any_sound_m2x2_quarterPlane_corner_speed_c_erosion

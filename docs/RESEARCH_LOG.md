@@ -132,3 +132,38 @@
 1. 将已跑通纯内核 `rfl` 的严格 `T16_3`/`T16_4` + 无装箱 50-bit `U16S2` 引擎与完整性证明正式并入 `PureKernelLRAT.lean`，立即形式化认证 `even-D₄ p2 T=5`、**零对称单格严格 $p_2$ $T=2$ 相位非对称** 与 `even-D₄ T=5` LRAT 定理；
 2. 基于已验证的依赖锥冲突见证压缩，将锐利 $\phi_3(S) \ge 1\cdot\rho(S)$ 与无条件正交半平面 $T=2$ 稀疏边界剥离（`16,309` 原生态闭反链）形式化为纯内核 Lean 4 模块；
 3. 持续攻关五大原始未解难题：通用 `VVB(M,N)` 满密度矩形有限支撑全灭、任意 `7×7` / `N×N` 归纳剥离、$p_2$ 锐利 $\phi_2^{(p_2)} \ge \rho_{\text{avg}}$ 与 $p_2$ 密度逼近 $1/2$、零对称 $T=3$ 静物 LRAT 与周期闪烁器晶格穿透障碍。
+
+
+---
+
+## 六、自主研究推进记录（Modules 31–36 形式化入库与最新独立验证突破）
+
+截至本轮归档，Lean 4 纯核心库已进一步扩展至 **36 个主模块（68 个库文件）/ 287 条全公理审计核心定理**（+6 主模块 / +14 库文件 / +47 条核心定理；零 `sorry`、零 `admit`、零自定义公理、零 `native_decide`、零源码禁用关键字）：
+
+### （一）新增入库 Lean 4 形式化定理（Modules 31–36，+47 条核心定理）
+1. **严格 16 叉树纯内核 LRAT16 引擎与界盒验证接口（`PureKernelLRAT16.lean`, `PureKernelLRAT16Bounded.lean`）**：
+   - 将零-Tseitin 纯内核 LRAT/RUP 验证器升级为严格自底向上 16 叉树 `T16_3`/`T16_4` + 无装箱 50-bit `U16S2` 分块流，彻底消除内核按名求值展开与深层递归开销，证明界盒版可靠性主定理 `verifyZeroTseitinLRAT16_sound_box`。
+2. **完全逐点局部、零对称零周期 `T = 2` 零出生不可能性与全周期静态坍缩（`AperiodicT2NoBirth.lean` + `Base`/`CertA..E`）**：
+   - 通过将原点 8-Moore 邻域中全部 $C(8,3)=56$ 种 3-活邻域构型归约为精确 10 个 $D_4$ 轨道并经 5 个并行纯内核 LRAT16 分片 `rfl` 验真，证明单个格点 `p` 在零对称、零空间周期、零时间周期且不要求任何其他格点自愈的前提下绝不可能同时发生 `0 → 1` 出生与 2 步逐点自愈（`no_2step_aperiodic_birth_origin`, `no_2step_aperiodic_birth_cell`）；
+   - 导出单格永久熄灭单调性（`pointwise_2step_selfHealing_dead_stays_dead`）、任意周期 $P \ge 1$ 逐点无振荡与静物坍缩定理（`allPhase_pointwise_2step_selfHealing_periodic_cell_constant`, `allPhase_pointwise_2step_selfHealing_periodic_grid_is_stillLife`）、以及 2 步逐点自愈扩张前沿不可能性定理（`no_2step_pointwise_expanding_front`），附非空性见证 `vacuum_satisfies_allPhase_pointwise_2step_selfHealing`。
+3. **严格周期-2 双相非对称、`T = 3` 全平面锐度、`even-D₄` 零出生与高 $T$ 对称周期-2 证伪（`Period2LRATHealing.lean` + `EvenD4T5`/`OddD4T6` Cert）**：
+   - 3 行纯解析证明 `no_evenD4_center_birth` 与 `no_evenD4_p2_center_oscillation`；
+   - 证明零对称严格周期-2 活相单格与双相 2 步自愈不可能（`no_2step_strict_p2_bothPhase_global` + `blinkerEndpointGrid_strict_p2_origin`），并形式化 23 细胞 `(1, 0, 1, 1)` 全平面 $\forall e \in \mathbb{Z}^2$ $T = 3$ 锐度见证 `aperiodic_T3_1011_global_sharp`；
+   - 纯内核 LRAT16 证伪偶中心 $D_4$ 周期-2 的 $T = 5, R = 2$ 自愈（`no_5step_evenD4_p2_R2_selfHealing` + `evenD4BlockGrid_witness`）与奇中心 $D_4$ 周期-2 的 $T = 6, R = 1$ 仅 6 翻转自愈（`no_6step_oddD4_p2_R1_selfHealing` + `oddD4TubGrid_witness`）。
+4. **低密度 $p \to 0$ 全平面 $|L| \le 4$ 集群精确 10 灰烬分类与 $|L| = 5$ 锐利阈值（`SmallPClusterExpansion.lean`）**：
+   - 零包围盒、零连通性、零对称假设下证明 `atMost2_dies_step1`、`every_atMost4_period2_ge11`、`every_atMost4_exact_ash_classification`（全部 $|L| \le 4$ 至迟 $T=11$ 锁相且精确归入 10 类已知灰烬）及 `glider5_escapes_sharp`（$|L|=5$ 滑翔机首次逃逸）。
+5. **任意半平面 2 步普遍可控性与任意关联抽象域侵蚀障碍（`HalfPlaneControlAndErosion.lean`）**：
+   - 独创 `strictNat` 强制求值 256 路并行 SWAR 纯内核引擎，穷举全部 $32,768$ 种未知右半平面边界态，证明精确 3 个固定 2 步通用灭杀模式（`halfPlane_2step_universal_kill`）与精确 17 个固定 2 步通用重燃模式（`halfPlane_2step_universal_reignite`）、$T = 1$ 不可重燃锐度（`halfPlane_1step_cannot_reignite_sharp`）、**任意可靠抽象域 $v \ge c/2$ 边际侵蚀**（`any_sound_abstract_domain_halfPlane_c2_erosion`）以及四分之一平面角点上 **一切可靠 $M_{2\times 2}$ 关联域光速 $v = c$ 彻底侵蚀**（`any_sound_m2x2_quarterPlane_corner_speed_c_erosion`）。
+
+### （二）独立零-SAT-信任外部验证最新进展（准备陆续形式化入库）
+- **锐利静物脆弱度四连冠 $\phi_4(S) \ge 1\cdot\rho(S)$**：`DENOM = 24`、`302` 个 `F₄`-感知权重、`236` 项 `K = 11` CaDiCaL UNSAT 义务，全量 $132,608$ 配置验毕；
+- **全球无周期 $p_2$ 密度新纪录 `67,937,817 / 134,217,728 ≈ 0.50617618`**（独立 `int64` 覆核全部 `221,881,719` 个 $5\times 5$ 窗口）与 **$p_2$ 2 步脆弱度跃升至 `116,655 / 131,072 ≈ 0.890007 · ρ_avg`**；
+- **`odd-D₄ p2 R = 1` 奇偶重入发现**（`T = 6, 7, 9` UNSAT vs `T = 8` SAT；`T = 7` 已得 `340.3 KB` 零-Tseitin LRAT）与 **全局严格 $p_2$ `2×2` $T = 3, R = 3$ 全平面自愈见证**；
+- **`H64v6` 4 条全 `2^{36}` 接缝零缺口认证（`274.9B` 个 `7×7`、`0` 失败）** + `N×N → (N-2)×(N-2)` 在 `N₀ = 10` 的锐利锥混合相变 + 单 `t = 0` 外部 `11×11`/`14×14`/`15×15` 高密度阵列 `21/21` 6–10 步全灭 + `VVB(M,40)`/`VVB(26,N)` 通用无碎片清零；
+- **无条件正交半平面 $T = 2$ 无 `'111'` 稀疏边界剥离**（`25,358` 态确定性 `L = 1` FST 池 `474 KB` 证书）；
+- **稀薄随机汤 `Glider + Small-Ash` 10 灰烬精确反应代数**（`0` 未定态：`μ_eff(p) = 7/36 + (4331/432)p + O(p²)`）、`p30` Gosper 枪遭遇 Blinker 精确 `2/3` 清除/`1/4` 阻塞/`1/12` 毁枪定理、及无限平面 $\mathbb{Z}^2$ `280/280 (100%)` 开关引擎指数淬灭 `S(L) ~ exp(-c p³ L)`。
+
+### （三）下一阶段主攻计划
+1. 形式化 **Module #37 `SharpPhi3StillLife.lean`**（全局无周期静物锐利 $\phi_3(S) \ge 1\cdot\rho(S)$）与 **Module #38 `OrthHalfPlaneSparsePeel.lean`**（无条件正交半平面 $T = 2$ 无 `'111'` 稀疏边界剥离）；
+2. 继续推进 `odd-D₄ p2 R = 1 T = 7` LRAT、全局 $p_3$ Elkies $\rho_{\text{avg}} \le 1/2$ 及锐利 $\phi_4(S) \ge \rho(S)$ 的纯内核形式化；
+3. 四条并行原创研究线持续强攻五大开放核心问题：任意 $N\times N \to (N-2)\times(N-2)$ 锥不变式证明、`2^{49}` 全空间 `7×7` 闭合、无条件正交 `Height-3`/`Diag-4` 剥离、一般 `VVB(M,N)` 通用清零、及小 $p$ 随机汤 `|L|=5` 集群与飞船气体临界性。
