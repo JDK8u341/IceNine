@@ -668,4 +668,421 @@ theorem blackHole_and_positiveDensityCrystal_mutually_exclusive :
   intro c hc
   exact positiveLowerDensity_nonempty (h2 c hc)
 
+/-! ### 第四部分：正密度 Voronoi 多晶泡沫的紧致 Ω(1/(M·L)) 缺陷/晶界密度下界 -/
+
+/-- 矩形连通性引理：若非负闭矩形 `x₀ + [0, W] × [0, H]` 内无晶界点，则整个矩形属于同一晶畴。 -/
+private theorem clean_rect_single_grain {ι : Type} {grain : Coord → ι} {x₀ : Coord} {W H : Nat}
+    (hclean : ∀ dx dy : Nat, dx ≤ W → dy ≤ H →
+      ¬ IsGrainBoundary grain (coordAdd x₀ ((dx : Int), (dy : Int)))) :
+    ∀ dx dy : Nat, dx ≤ W → dy ≤ H →
+      grain (coordAdd x₀ ((dx : Int), (dy : Int))) = grain x₀ := by
+  have hx : ∀ dx : Nat, dx ≤ W → grain (coordAdd x₀ ((dx : Int), 0)) = grain x₀ := by
+    intro dx
+    induction dx with
+    | zero => intro _; simp [coordAdd_zero]
+    | succ m ih =>
+      intro hm
+      have hnb := hclean m 0 (by omega) (by omega)
+      have hstep : grain (coordAdd (coordAdd x₀ ((m : Int), 0)) (1, 0)) =
+          grain (coordAdd x₀ ((m : Int), 0)) :=
+        Classical.byContradiction (fun hne => hnb (Or.inl hne))
+      have heq : coordAdd (coordAdd x₀ ((m : Int), 0)) (1, 0) =
+          coordAdd x₀ (((m + 1 : Nat) : Int), 0) := by
+        rcases x₀ with ⟨a, b⟩; apply Prod.ext <;> dsimp only [coordAdd] <;> omega
+      rw [heq] at hstep
+      rw [hstep, ih (by omega)]
+  intro dx dy hdx
+  induction dy with
+  | zero => intro _; exact hx dx hdx
+  | succ m ih =>
+    intro hm
+    have hnb := hclean dx m hdx (by omega)
+    have hstep : grain (coordAdd (coordAdd x₀ ((dx : Int), (m : Int))) (0, 1)) =
+        grain (coordAdd x₀ ((dx : Int), (m : Int))) :=
+      Classical.byContradiction (fun hne => hnb (Or.inr (Or.inr (Or.inl hne))))
+    have heq : coordAdd (coordAdd x₀ ((dx : Int), (m : Int))) (0, 1) =
+        coordAdd x₀ ((dx : Int), ((m + 1 : Nat) : Int)) := by
+      rcases x₀ with ⟨a, b⟩; apply Prod.ext <;> dsimp only [coordAdd] <;> omega
+    rw [heq] at hstep
+    rw [hstep, ih (by omega)]
+
+/-- 扁矩形失配引理：在周期平铺 `tiledGrid state R M` 上，若目标轨迹 `A` 在 `(M, 0)` 与 `(0, M)`
+    两个方向均具有一致失配半径 `L`，则**任意一个 `(M + 2L + 1) × (2L + 1)` 水平矩形**
+    中都必至少包含一个缺陷点或晶界点（即使允许任意正密度 Voronoi 多晶泡沫！）。 -/
+theorem quasicrystal_tiling_rect_hits_bad {ι : Type} {state : Coord → Bool} {A : Trajectory}
+    {R M L : Nat} {D : PolycrystallineDecomposition ι} {E : Coord → Prop}
+    (hdisX : UniformlyDisagreed A ((M : Int), 0) L)
+    (hdisY : UniformlyDisagreed A (0, (M : Int)) L)
+    (hconv : ∀ x : Coord, ¬ E x →
+      ∃ T : Nat, ∀ t : Nat, t ≥ T →
+        evolve (tiledGrid state R M) (t + D.phi1 (D.grain x)) x =
+          A (t + D.phi2 (D.grain x))
+            (coordAdd ((D.sym (D.grain x)).apply x) (D.shift (D.grain x))))
+    (x₀ : Coord) :
+    ∃ dx dy : Nat, dx ≤ M + 2 * L ∧ dy ≤ 2 * L ∧
+      (E (coordAdd x₀ ((dx : Int), (dy : Int))) ∨
+       IsGrainBoundary D.grain (coordAdd x₀ ((dx : Int), (dy : Int)))) := by
+  exact Classical.byContradiction fun hnone => by
+    have hclean : ∀ dx dy : Nat, dx ≤ M + 2 * L → dy ≤ 2 * L →
+        ¬ E (coordAdd x₀ ((dx : Int), (dy : Int))) ∧
+        ¬ IsGrainBoundary D.grain (coordAdd x₀ ((dx : Int), (dy : Int))) := by
+      intro dx dy hdx hdy
+      exact ⟨fun hE => hnone ⟨dx, dy, hdx, hdy, Or.inl hE⟩,
+             fun hgb => hnone ⟨dx, dy, hdx, hdy, Or.inr hgb⟩⟩
+    have hsame := clean_rect_single_grain (fun dx dy hdx hdy => (hclean dx dy hdx hdy).2)
+    let i₀ : ι := D.grain x₀
+    let φ₁ := D.phi1 i₀
+    let φ₂ := D.phi2 i₀
+    let g  := D.sym i₀
+    let v  := D.shift i₀
+    have hrect_conv : ∀ dx dy : Nat, dx ≤ M + 2 * L → dy ≤ 2 * L →
+        ∃ T : Nat, ∀ t : Nat, t ≥ T →
+          evolve (tiledGrid state R M) (t + φ₁) (coordAdd x₀ ((dx : Int), (dy : Int))) =
+            A (t + φ₂) (coordAdd (g.apply (coordAdd x₀ ((dx : Int), (dy : Int)))) v) := by
+      intro dx dy hdx hdy
+      have hgi := hsame dx dy hdx hdy
+      rcases hconv (coordAdd x₀ ((dx : Int), (dy : Int))) (hclean dx dy hdx hdy).1 with ⟨T, hT⟩
+      rw [hgi] at hT
+      exact ⟨T, hT⟩
+    let xm1 : Coord := coordAdd x₀ ((L : Int), (L : Int))
+    let xm2 : Coord := coordAdd xm1 ((M : Int), 0)
+    have hin1 : ∀ δ : Coord, InBox L δ →
+        ∃ T : Nat, ∀ t : Nat, t ≥ T →
+          evolve (tiledGrid state R M) (t + φ₁) (coordAdd xm1 δ) =
+            A (t + φ₂) (coordAdd (g.apply (coordAdd xm1 δ)) v) := by
+      intro δ hδ
+      rcases δ with ⟨a, b⟩; rcases hδ with ⟨h1, h2, h3, h4⟩
+      have h := hrect_conv ((L : Int) + a).toNat ((L : Int) + b).toNat (by omega) (by omega)
+      have heq : coordAdd x₀ ((((L : Int) + a).toNat : Int), (((L : Int) + b).toNat : Int)) =
+          coordAdd xm1 (a, b) := by
+        rcases x₀ with ⟨zx, zy⟩; apply Prod.ext <;> dsimp only [xm1, coordAdd] <;> omega
+      rwa [heq] at h
+    have hin2 : ∀ δ : Coord, InBox L δ →
+        ∃ T : Nat, ∀ t : Nat, t ≥ T →
+          evolve (tiledGrid state R M) (t + φ₁) (coordAdd xm2 δ) =
+            A (t + φ₂) (coordAdd (g.apply (coordAdd xm2 δ)) v) := by
+      intro δ hδ
+      rcases δ with ⟨a, b⟩; rcases hδ with ⟨h1, h2, h3, h4⟩
+      have h := hrect_conv ((L : Int) + (M : Int) + a).toNat ((L : Int) + b).toNat (by omega) (by omega)
+      have heq : coordAdd x₀ ((((L : Int) + (M : Int) + a).toNat : Int), (((L : Int) + b).toNat : Int)) =
+          coordAdd xm2 (a, b) := by
+        rcases x₀ with ⟨zx, zy⟩; apply Prod.ext <;> dsimp only [xm2, xm1, coordAdd] <;> omega
+      rwa [heq] at h
+    have hperM : ∀ (t : Nat) (z : Coord),
+        evolve (tiledGrid state R M) t (coordAdd z ((M : Int), 0)) =
+          evolve (tiledGrid state R M) t z :=
+      fun t z => evolve_preserves_period (tiledGrid_periodic_x state R M) t z
+    have hcontra : ∀ (u : Coord) (hdis : UniformlyDisagreed A u L) (base1 base2 : Coord),
+        (∀ δ, InBox L δ → ∃ T, ∀ t ≥ T,
+          evolve (tiledGrid state R M) (t + φ₁) (coordAdd base1 δ) =
+            A (t + φ₂) (coordAdd (g.apply (coordAdd base1 δ)) v)) →
+        (∀ δ, InBox L δ → ∃ T, ∀ t ≥ T,
+          evolve (tiledGrid state R M) (t + φ₁) (coordAdd base2 δ) =
+            A (t + φ₂) (coordAdd (g.apply (coordAdd base2 δ)) v)) →
+        (∀ t δ, evolve (tiledGrid state R M) t (coordAdd base2 δ) =
+          evolve (tiledGrid state R M) t (coordAdd base1 δ)) →
+        (g.apply (coordSub base2 base1) = u) →
+        False := by
+      intro u hdis b1 b2 hb1 hb2 hev hgu
+      let y₀ : Coord := coordAdd (g.apply b1) v
+      rcases hdis y₀ with ⟨δ, hδL, hinf⟩
+      let δ' : Coord := g.inv.apply δ
+      have hδ'L : InBox L δ' := d4_preserves_inBox g.inv L δ hδL
+      rcases hb1 δ' hδ'L with ⟨T₁, hT₁⟩
+      rcases hb2 δ' hδ'L with ⟨T₂, hT₂⟩
+      rcases hinf (T₁ + T₂ + φ₂) with ⟨s, hs, hneq⟩
+      let t : Nat := s - φ₂
+      have hts : t + φ₂ = s := by omega
+      have h1 := hT₁ t (by omega)
+      have h2 := hT₂ t (by omega)
+      rw [hts] at h1 h2
+      have hp1 : coordAdd (g.apply (coordAdd b1 δ')) v = coordAdd y₀ δ := by
+        dsimp only [y₀, δ']
+        rw [D4.apply_add, D4.apply_inv_right, coordAdd_right_comm]
+      have hp2 : coordAdd (g.apply (coordAdd b2 δ')) v = coordAdd (coordAdd y₀ δ) u := by
+        have hb2_eq : b2 = coordAdd b1 (coordSub b2 b1) := by
+          rcases b1 with ⟨a1, b1'⟩; rcases b2 with ⟨a2, b2'⟩
+          apply Prod.ext <;> dsimp only [coordAdd, coordSub] <;> omega
+        rw [hb2_eq]
+        dsimp only [y₀, δ']
+        rw [D4.apply_add, D4.apply_add, hgu, D4.apply_inv_right]
+        rcases g.apply b1 with ⟨gx, gy⟩; rcases v with ⟨vx, vy⟩
+        rcases δ with ⟨dx, dy⟩; rcases u with ⟨ux, uy⟩
+        apply Prod.ext <;> dsimp only [coordAdd] <;> omega
+      rw [hp1] at h1; rw [hp2] at h2
+      apply hneq
+      rw [← h2, hev (t + φ₁) δ', h1]
+    have hshift12 : ∀ t δ, evolve (tiledGrid state R M) t (coordAdd xm2 δ) =
+        evolve (tiledGrid state R M) t (coordAdd xm1 δ) := by
+      intro t δ
+      have heq : coordAdd xm2 δ = coordAdd (coordAdd xm1 δ) ((M : Int), 0) := by
+        rcases xm1 with ⟨ax, ay⟩; rcases δ with ⟨dx, dy⟩
+        apply Prod.ext <;> dsimp only [xm2, coordAdd] <;> omega
+      rw [heq]; exact hperM t (coordAdd xm1 δ)
+    have hsub12 : coordSub xm2 xm1 = ((M : Int), 0) := by
+      rcases xm1 with ⟨ax, ay⟩; apply Prod.ext <;> dsimp only [xm2, coordAdd, coordSub] <;> omega
+    have hsub21 : coordSub xm1 xm2 = (-(M : Int), 0) := by
+      rcases xm1 with ⟨ax, ay⟩; apply Prod.ext <;> dsimp only [xm2, coordAdd, coordSub] <;> omega
+    have hgneg : g.apply (-(M : Int), 0) = coordNeg (g.apply ((M : Int), 0)) := by
+      cases g <;> simp only [D4.apply, coordNeg] <;> apply Prod.ext <;> omega
+    rcases D4.apply_axis_x g (M : Int) with h | h | h | h
+    · exact hcontra ((M : Int), 0) hdisX xm1 xm2 hin1 hin2 hshift12 (by rw [hsub12, h])
+    · exact hcontra ((M : Int), 0) hdisX xm2 xm1 hin2 hin1 (fun t δ => (hshift12 t δ).symm)
+        (by rw [hsub21, hgneg, h]; apply Prod.ext <;> dsimp only [coordNeg] <;> omega)
+    · exact hcontra (0, (M : Int)) hdisY xm1 xm2 hin1 hin2 hshift12 (by rw [hsub12, h])
+    · exact hcontra (0, (M : Int)) hdisY xm2 xm1 hin2 hin1 (fun t δ => (hshift12 t δ).symm)
+        (by rw [hsub21, hgneg, h]; apply Prod.ext <;> dsimp only [coordNeg] <;> omega)
+
+/-- 辅助引理：无重复列表上每点满足 `P` 时，`countList P L = L.length`。 -/
+private theorem countList_eq_length_of_all {P : Coord → Prop} {L : List Coord}
+    (hall : ∀ p ∈ L, P p) :
+    countList P L = L.length := by
+  induction L with
+  | nil => rfl
+  | cons a as ih =>
+    have ha : P a := hall a (List.mem_cons_self ..)
+    have has := ih (fun q hq => hall q (List.mem_cons_of_mem a hq))
+    simp only [countList, ha, ↓reduceIte, has, List.length_cons]
+    omega
+
+/-- **定理 4（正密度 Voronoi 多晶泡沫的紧致 Ω(1/(M·L)) 缺陷/晶界密度下界定理）**：
+    在周期平铺 `tiledGrid state R M` 上，若目标轨迹 `A` 在 `(M, 0)` 与 `(0, M)` 两个方向均具有
+    一致失配半径 `L`（对任意严格非周期准晶体及 `P_x, P_y ∤ M` 的周期晶体自动成立），
+    则对**任意多晶分解 `(ι, D, E)`**（哪怕允许无穷多晶畴与正密度 Voronoi 晶界！），
+    缺陷与晶界并集 `Bad := E ∪ IsGrainBoundary D.grain` 必然满足显式**线性 `Ω(1/(M·L))` 正下密度**：
+    对一切 `N ≥ max (M + 2*L + 1) (2*L + 1)`，
+    $$4 (M + 2L + 1)(2L + 1) \cdot \mathrm{countInBox}(\mathrm{Bad},\, N) \ge (2N + 1)^2。$$
+    这一 `Θ(1/M)` 标度与二维 Voronoi 晶界网的一维晶界壁密度同阶紧致！ -/
+theorem quasicrystal_tiling_linear_defect_density_lower_bound {ι : Type}
+    {state : Coord → Bool} {A : Trajectory} {R M L : Nat}
+    {D : PolycrystallineDecomposition ι} {E : Coord → Prop}
+    (hdisX : UniformlyDisagreed A ((M : Int), 0) L)
+    (hdisY : UniformlyDisagreed A (0, (M : Int)) L)
+    (hconv : ∀ x : Coord, ¬ E x →
+      ∃ T : Nat, ∀ t : Nat, t ≥ T →
+        evolve (tiledGrid state R M) (t + D.phi1 (D.grain x)) x =
+          A (t + D.phi2 (D.grain x))
+            (coordAdd ((D.sym (D.grain x)).apply x) (D.shift (D.grain x)))) :
+    let Bad : Coord → Prop := fun x => E x ∨ IsGrainBoundary D.grain x
+    let W : Nat := M + 2 * L + 1
+    let H : Nat := 2 * L + 1
+    (∀ N : Nat, N ≥ max W H →
+      (2 * N + 1) * (2 * N + 1) ≤ 4 * W * H * countInBox Bad N) ∧
+    HasPositiveLowerDensity Bad := by
+  intro Bad W H
+  have hmain : ∀ N : Nat, N ≥ max W H →
+      (2 * N + 1) * (2 * N + 1) ≤ 4 * W * H * countInBox Bad N := by
+    intro N hN
+    have hWpos : 0 < W := by dsimp only [W]; omega
+    have hHpos : 0 < H := by dsimp only [H]; omega
+    let qx : Nat := (2 * N + 1) / W
+    let qy : Nat := (2 * N + 1) / H
+    have hqx_pos : 1 ≤ qx := (Nat.le_div_iff_mul_le hWpos).mpr (by dsimp only [W]; omega)
+    have hqy_pos : 1 ≤ qy := (Nat.le_div_iff_mul_le hHpos).mpr (by dsimp only [H]; omega)
+    have hqx_ub : 2 * N + 1 ≤ 2 * (qx * W) := by
+      have hdiv : qx * W + (2 * N + 1) % W = 2 * N + 1 := by
+        have := Nat.div_add_mod (2 * N + 1) W; rw [Nat.mul_comm] at this; exact this
+      have hmod : (2 * N + 1) % W < W := Nat.mod_lt _ hWpos
+      have h1 : W ≤ qx * W := Nat.le_mul_of_pos_left W hqx_pos
+      omega
+    have hqy_ub : 2 * N + 1 ≤ 2 * (qy * H) := by
+      have hdiv : qy * H + (2 * N + 1) % H = 2 * N + 1 := by
+        have := Nat.div_add_mod (2 * N + 1) H; rw [Nat.mul_comm] at this; exact this
+      have hmod : (2 * N + 1) % H < H := Nat.mod_lt _ hHpos
+      have h1 : H ≤ qy * H := Nat.le_mul_of_pos_left H hqy_pos
+      omega
+    -- 为每个不相交矩形块 (i, j) 选取一个 Bad 见证点
+    let cellBase : Nat × Nat → Coord := fun ij =>
+      (-(N : Int) + (ij.1 : Int) * (W : Int), -(N : Int) + (ij.2 : Int) * (H : Int))
+    let pick : Nat × Nat → Coord := fun ij =>
+      let hex := quasicrystal_tiling_rect_hits_bad hdisX hdisY hconv (cellBase ij)
+      let dx := Classical.choose hex
+      let dy := Classical.choose (Classical.choose_spec hex)
+      coordAdd (cellBase ij) ((dx : Int), (dy : Int))
+    have hpick_spec : ∀ ij : Nat × Nat,
+        let p := pick ij
+        (cellBase ij).1 ≤ p.1 ∧ p.1 < (cellBase ij).1 + (W : Int) ∧
+        (cellBase ij).2 ≤ p.2 ∧ p.2 < (cellBase ij).2 + (H : Int) ∧
+        Bad p := by
+      intro ij
+      let hex := quasicrystal_tiling_rect_hits_bad hdisX hdisY hconv (cellBase ij)
+      let dx := Classical.choose hex
+      let hex1 := Classical.choose_spec hex
+      let dy := Classical.choose hex1
+      have h2 := Classical.choose_spec hex1
+      rcases h2 with ⟨hdx, hdy, hbad⟩
+      change (cellBase ij).1 ≤ (coordAdd (cellBase ij) ((dx : Int), (dy : Int))).1 ∧
+        (coordAdd (cellBase ij) ((dx : Int), (dy : Int))).1 < (cellBase ij).1 + (W : Int) ∧
+        (cellBase ij).2 ≤ (coordAdd (cellBase ij) ((dx : Int), (dy : Int))).2 ∧
+        (coordAdd (cellBase ij) ((dx : Int), (dy : Int))).2 < (cellBase ij).2 + (H : Int) ∧
+        Bad (coordAdd (cellBase ij) ((dx : Int), (dy : Int)))
+      dsimp only [coordAdd, W, H]
+      exact ⟨by omega, by omega, by omega, by omega, hbad⟩
+    let pairs : List (Nat × Nat) :=
+      (List.range qx).flatMap (fun i => (List.range qy).map (fun j => (i, j)))
+    have hpairs_len : pairs.length = qx * qy := by
+      have hlen : ∀ (xs : List Nat),
+          (xs.flatMap (fun i => (List.range qy).map (fun j => (i, j)))).length = xs.length * qy := by
+        intro xs
+        induction xs with
+        | nil => simp
+        | cons a as ih =>
+          simp only [List.flatMap_cons, List.length_append, List.length_map, List.length_range, ih,
+            List.length_cons, Nat.add_mul, Nat.one_mul]
+          omega
+      rw [hlen, List.length_range]
+    have hpairs_nodup : pairs.Nodup := by
+      have hnd : ∀ (xs : List Nat), xs.Nodup →
+          (xs.flatMap (fun i => (List.range qy).map (fun j => (i, j)))).Nodup := by
+        intro xs hxs
+        induction xs with
+        | nil => simp
+        | cons a as ih =>
+          rw [List.nodup_cons] at hxs
+          rcases hxs with ⟨hnotmem, has⟩
+          simp only [List.flatMap_cons]
+          rw [List.nodup_append]
+          refine ⟨?_, ih has, ?_⟩
+          · have hmap : ∀ (ys : List Nat), ys.Nodup → (ys.map (fun j => (a, j))).Nodup := by
+              intro ys hys
+              induction ys with
+              | nil => simp
+              | cons b bs ihb =>
+                rw [List.nodup_cons] at hys
+                simp only [List.map_cons, List.nodup_cons, List.mem_map]
+                refine ⟨?_, ihb hys.2⟩
+                rintro ⟨c, hc, heq⟩
+                cases heq
+                exact hys.1 hc
+            exact hmap (List.range qy) List.nodup_range
+          · intro p hp1 q hp2 heq
+            subst heq
+            simp only [List.mem_map] at hp1
+            simp only [List.mem_flatMap, List.mem_map] at hp2
+            rcases hp1 with ⟨j1, _, rfl⟩
+            rcases hp2 with ⟨i2, hi2, j2, _, hp⟩
+            cases hp
+            exact hnotmem hi2
+      exact hnd (List.range qx) List.nodup_range
+    have hpick_inj : ∀ a b : Nat × Nat, pick a = pick b → a = b := by
+      intro a b hab
+      have ha := hpick_spec a
+      have hb := hpick_spec b
+      rw [hab] at ha
+      rcases a with ⟨i1, j1⟩; rcases b with ⟨i2, j2⟩
+      dsimp only [cellBase] at ha hb
+      have hi : i1 = i2 := by
+        have hlt1 : (i1 : Int) * (W : Int) < ((i2 : Int) + 1) * (W : Int) := by
+          rw [Int.add_mul, Int.one_mul]; omega
+        have hlt2 : (i2 : Int) * (W : Int) < ((i1 : Int) + 1) * (W : Int) := by
+          rw [Int.add_mul, Int.one_mul]; omega
+        have h1 : (i1 : Int) < (i2 : Int) + 1 :=
+          Classical.byContradiction fun hge => by
+            have : ((i2 : Int) + 1) * (W : Int) ≤ (i1 : Int) * (W : Int) :=
+              Int.mul_le_mul_of_nonneg_right (by omega) (by omega)
+            omega
+        have h2 : (i2 : Int) < (i1 : Int) + 1 :=
+          Classical.byContradiction fun hge => by
+            have : ((i1 : Int) + 1) * (W : Int) ≤ (i2 : Int) * (W : Int) :=
+              Int.mul_le_mul_of_nonneg_right (by omega) (by omega)
+            omega
+        omega
+      have hj : j1 = j2 := by
+        have hlt1 : (j1 : Int) * (H : Int) < ((j2 : Int) + 1) * (H : Int) := by
+          rw [Int.add_mul, Int.one_mul]; omega
+        have hlt2 : (j2 : Int) * (H : Int) < ((j1 : Int) + 1) * (H : Int) := by
+          rw [Int.add_mul, Int.one_mul]; omega
+        have h1 : (j1 : Int) < (j2 : Int) + 1 :=
+          Classical.byContradiction fun hge => by
+            have : ((j2 : Int) + 1) * (H : Int) ≤ (j1 : Int) * (H : Int) :=
+              Int.mul_le_mul_of_nonneg_right (by omega) (by omega)
+            omega
+        have h2 : (j2 : Int) < (j1 : Int) + 1 :=
+          Classical.byContradiction fun hge => by
+            have : ((j1 : Int) + 1) * (H : Int) ≤ (j2 : Int) * (H : Int) :=
+              Int.mul_le_mul_of_nonneg_right (by omega) (by omega)
+            omega
+        omega
+      subst hi; subst hj; rfl
+    let Lbad : List Coord := pairs.map pick
+    have hLbad_nodup : Lbad.Nodup := by
+      have hmap : ∀ (xs : List (Nat × Nat)), xs.Nodup → (xs.map pick).Nodup := by
+        intro xs hxs
+        induction xs with
+        | nil => simp
+        | cons a as ih =>
+          rw [List.nodup_cons] at hxs
+          simp only [List.map_cons, List.nodup_cons, List.mem_map]
+          refine ⟨?_, ih hxs.2⟩
+          rintro ⟨b, hb, hpb⟩
+          have heq := hpick_inj b a hpb
+          subst heq
+          exact hxs.1 hb
+      exact hmap pairs hpairs_nodup
+    have hLbad_sub : ∀ p ∈ Lbad, p ∈ boxCoords N := by
+      intro p hp
+      simp only [Lbad, List.mem_map] at hp
+      rcases hp with ⟨⟨i, j⟩, hij, rfl⟩
+      simp only [pairs, List.mem_flatMap, List.mem_map, List.mem_range] at hij
+      rcases hij with ⟨i', hi', j', hj', hpair⟩
+      cases hpair
+      have hsp := hpick_spec (i, j)
+      rw [mem_boxCoords_iff]
+      have hiW : (i + 1) * W ≤ 2 * N + 1 := by
+        have h1 : (i + 1) * W ≤ qx * W := Nat.mul_le_mul_right W (by omega)
+        have h2 : qx * W ≤ 2 * N + 1 := by
+          have hdiv : qx * W + (2 * N + 1) % W = 2 * N + 1 := by
+            have := Nat.div_add_mod (2 * N + 1) W; rw [Nat.mul_comm] at this; exact this
+          omega
+        omega
+      have hjH : (j + 1) * H ≤ 2 * N + 1 := by
+        have h1 : (j + 1) * H ≤ qy * H := Nat.mul_le_mul_right H (by omega)
+        have h2 : qy * H ≤ 2 * N + 1 := by
+          have hdiv : qy * H + (2 * N + 1) % H = 2 * N + 1 := by
+            have := Nat.div_add_mod (2 * N + 1) H; rw [Nat.mul_comm] at this; exact this
+          omega
+        omega
+      have hiW_int : ((i : Int) + 1) * (W : Int) ≤ 2 * (N : Int) + 1 := by
+        have : (((i + 1) * W : Nat) : Int) ≤ ((2 * N + 1 : Nat) : Int) := Int.ofNat_le.mpr hiW
+        rw [Int.natCast_mul] at this
+        have hc : (((i + 1 : Nat) : Int)) = (i : Int) + 1 := by omega
+        rw [hc] at this; omega
+      have hjH_int : ((j : Int) + 1) * (H : Int) ≤ 2 * (N : Int) + 1 := by
+        have : (((j + 1) * H : Nat) : Int) ≤ ((2 * N + 1 : Nat) : Int) := Int.ofNat_le.mpr hjH
+        rw [Int.natCast_mul] at this
+        have hc : (((j + 1 : Nat) : Int)) = (j : Int) + 1 := by omega
+        rw [hc] at this; omega
+      have h1 : (0 : Int) ≤ (i : Int) * (W : Int) := Int.mul_nonneg (by omega) (by omega)
+      have h2 : (0 : Int) ≤ (j : Int) * (H : Int) := Int.mul_nonneg (by omega) (by omega)
+      have h3 : (i : Int) * (W : Int) + (W : Int) = ((i : Int) + 1) * (W : Int) := by
+        rw [Int.add_mul, Int.one_mul]
+      have h4 : (j : Int) * (H : Int) + (H : Int) = ((j : Int) + 1) * (H : Int) := by
+        rw [Int.add_mul, Int.one_mul]
+      dsimp only [cellBase] at hsp
+      exact ⟨by omega, by omega, by omega, by omega⟩
+    have hLbad_all : ∀ p ∈ Lbad, Bad p := by
+      intro p hp
+      simp only [Lbad, List.mem_map] at hp
+      rcases hp with ⟨ij, _, rfl⟩
+      exact (hpick_spec ij).2.2.2.2
+    have hcnt_ge : qx * qy ≤ countInBox Bad N := by
+      have hsub := countList_le_of_subset Bad Lbad (boxCoords N) hLbad_nodup hLbad_sub
+      rw [countList_eq_length_of_all hLbad_all] at hsub
+      have hlen : Lbad.length = qx * qy := by simp [Lbad, hpairs_len]
+      rw [hlen] at hsub
+      exact hsub
+    calc (2 * N + 1) * (2 * N + 1)
+        ≤ (2 * (qx * W)) * (2 * (qy * H)) := Nat.mul_le_mul hqx_ub hqy_ub
+      _ = 4 * W * H * (qx * qy) := by
+          have h1 : (2 * (qx * W)) * (2 * (qy * H)) = (2 * 2) * W * H * (qx * qy) := by
+            ac_rfl
+          rw [h1]
+      _ ≤ 4 * W * H * countInBox Bad N := Nat.mul_le_mul_left (4 * W * H) hcnt_ge
+  refine ⟨hmain, ?_⟩
+  refine ⟨4 * W * H, max W H, ?_, hmain⟩
+  have hWpos : 0 < W := by dsimp only [W]; omega
+  have hHpos : 0 < H := by dsimp only [H]; omega
+  exact Nat.mul_pos (Nat.mul_pos (by omega) hWpos) hHpos
+
 end IceNineLife
+

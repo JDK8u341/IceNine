@@ -1485,5 +1485,75 @@ theorem no_randomSoup_polycrystalline_periodic_iceNine (μ : ShiftZeroDensityPro
   exact μ0.null_mono (μ0.meas_and (μ0.meas_matchesSeed seed) hm_hull) hm_hull
     (fun _ h => h.2) hnull_hull
 
+/-! ### 第六部分：随机汤遍历对偶三角定理（黑洞 ⇒ 概率 1 灭绝；超稳定 ⇒ 概率 0 灭绝） -/
+
+/-- **定理 4A（黑洞模式 ⇒ 任意遍历随机汤概率 1 处处灭绝）**：
+    若标准 B3/S23 中存在任意有限对抗性黑洞模式 `seed`，则对**每一个**满足
+    `SublatticeErgodicProb` 的随机汤测度 `μ`（包含一切 `0 < p < 1`，乃至 `p = 10⁻¹⁰⁰⁰`
+    的 i.i.d. `Bernoulli(p)` 随机汤），未加种子的纯随机汤必然以概率 **1** 处处最终消亡！ -/
+theorem blackHole_implies_randomSoup_full_extinction (μ : SublatticeErgodicProb)
+    {seed : FiniteSeed} (hbh : IsBlackHolePattern seed) :
+    μ.IsFull (fun c => EventuallyDeadEverywhere (evolve c)) := by
+  apply (randomSoup_vacuum_zero_one_law μ seed).1.mp
+  intro hnull
+  apply μ.not_null_seed seed
+  exact μ.null_mono (μ.meas_matchesSeed seed)
+    (μ.meas_and (μ.meas_matchesSeed seed) μ.meas_eventuallyDeadEverywhere)
+    (fun c hc => ⟨hc, hbh c hc⟩) hnull
+
+/-- **定理 4B（超稳定构型 ⇒ 任意遍历随机汤概率 0 处处灭绝）**：
+    若标准 B3/S23 中存在任意有限广义超稳定构型 `seed`，则对**每一个**满足
+    `SublatticeErgodicProb` 的随机汤测度 `μ`，纯随机汤处处最终消亡的概率严格为 **0**！ -/
+theorem superstable_implies_randomSoup_zero_extinction (μ : SublatticeErgodicProb)
+    {seed : FiniteSeed} (hss : IsSuperstablePattern seed) :
+    μ.IsNull (fun c => EventuallyDeadEverywhere (evolve c)) := by
+  have hm_vac : μ.Measurable (fun c => EventuallyDeadEverywhere (evolve c)) :=
+    μ.meas_eventuallyDeadEverywhere
+  have hinv : ∀ (v : Coord) (c : Grid),
+      EventuallyDeadEverywhere (evolve (translate v c)) ↔ EventuallyDeadEverywhere (evolve c) := by
+    intro v c
+    constructor
+    · intro h p
+      rcases h (coordSub p v) with ⟨S, hS⟩
+      refine ⟨S, fun t ht => ?_⟩
+      have h1 := hS t ht
+      rw [evolve_translate] at h1
+      have heq : coordAdd (coordSub p v) v = p := coordAdd_sub_cancel p v
+      rwa [heq] at h1
+    · intro h p
+      rcases h (coordAdd p v) with ⟨S, hS⟩
+      refine ⟨S, fun t ht => ?_⟩
+      rw [evolve_translate]
+      exact hS t ht
+  rcases μ.sublattice_ergodic 1 1 (by omega) (by omega) hm_vac (hinv (1, 0)) (hinv (0, 1)) with
+    hnull | hfull
+  · exact hnull
+  · exfalso
+    apply μ.not_null_seed seed
+    apply μ.null_mono (μ.meas_matchesSeed seed) (μ.meas_compl hm_vac) _ hfull
+    intro c hc hdead
+    rcases hss c hc with ⟨p, hp⟩
+    rcases hdead p with ⟨S, hS⟩
+    rcases hp S with ⟨t, ht, hlive⟩
+    rw [hS t ht] at hlive
+    cases hlive
+
+/-- **推论（随机汤 0-1 取值严格蕴含黑洞或超稳定构型不存在）**：
+    只要对哪怕**某一个**遍历随机汤测度 `μ`（例如任意单个 `p ∈ (0, 1)` 的 `Bernoulli(p)`）：
+    - 证明纯随机汤不以概率 1 全灭，即自动推出标准 `B3/S23` **不存在任何对抗性黑洞模式**；
+    - 证明纯随机汤以正概率（即概率 1）全灭，即自动推出标准 `B3/S23` **不存在任何超稳定构型**。 -/
+theorem randomSoup_survival_refutes_blackHole (μ : SublatticeErgodicProb)
+    (hsurv : ¬ μ.IsFull (fun c => EventuallyDeadEverywhere (evolve c))) :
+    ¬ ∃ seed : FiniteSeed, IsBlackHolePattern seed := by
+  rintro ⟨seed, hbh⟩
+  exact hsurv (blackHole_implies_randomSoup_full_extinction μ hbh)
+
+theorem randomSoup_extinction_refutes_superstable (μ : SublatticeErgodicProb)
+    (hext : ¬ μ.IsNull (fun c => EventuallyDeadEverywhere (evolve c))) :
+    ¬ ∃ seed : FiniteSeed, IsSuperstablePattern seed := by
+  rintro ⟨seed, hss⟩
+  exact hext (superstable_implies_randomSoup_zero_extinction μ hss)
+
 end IceNineLife
+
 
