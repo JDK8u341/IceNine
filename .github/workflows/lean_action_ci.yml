@@ -1,0 +1,34 @@
+name: Lean 4 形式化编译与公理审计
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-audit:
+    name: 编译验证与公理审计
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出仓库代码
+        uses: actions/checkout@v7
+
+      - name: 安装 Lean 4 并编译全部模块
+        uses: leanprover/lean-action@v1
+
+      - name: 审计核心定理公理依赖（禁止 sorryAx / ofReduceBool / 自定义公理）
+        run: |
+          OUTPUT=$(lake env lean VerifyAxioms.lean)
+          echo "$OUTPUT"
+          if echo "$OUTPUT" | grep -Eq 'sorryAx|ofReduceBool|trustCompiler'; then
+            echo "错误：检测到被禁止的公理！"
+            exit 1
+          fi
+
+      - name: 扫描源码确保零 sorry 与零自定义公理
+        run: |
+          if grep -En '\b(sorry|axiom|admit|native_decide|unsafe|implemented_by|extern)\b' IceNineLife.lean IceNineLife/*.lean; then
+            echo "错误：源码中检测到禁用关键字！"
+            exit 1
+          fi

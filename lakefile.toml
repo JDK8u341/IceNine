@@ -1,0 +1,6 @@
+name = "ice_nine_life"
+version = "0.1.0"
+defaultTargets = ["IceNineLife"]
+
+[[lean_lib]]
+name = "IceNineLife"
