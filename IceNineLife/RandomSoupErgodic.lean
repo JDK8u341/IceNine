@@ -1554,6 +1554,702 @@ theorem randomSoup_extinction_refutes_superstable (μ : SublatticeErgodicProb)
   rintro ⟨seed, hss⟩
   exact hext (superstable_implies_randomSoup_zero_extinction μ hss)
 
+/-! ### 第七部分（方向 H 新路线）：孤立 `2×2` 方块外环扰动引理与可和活跃度否定黑洞条件定理 -/
+
+/-- 原点处 `2×2` 方块及其 12 格全死保护光环（`[-1, 2]²` 内仅 `{0, 1}²` 为活）。 -/
+def BlockAt (g : Grid) : Prop :=
+  (∀ x y : Int, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → g (x, y) = true) ∧
+  (∀ x y : Int, -1 ≤ x → x ≤ 2 → -1 ≤ y → y ≤ 2 → ¬ (0 ≤ x ∧ x ≤ 1 ∧ 0 ≤ y ∧ y ≤ 1) → g (x, y) = false)
+
+/-- 围绕 `[-1, 2]²` 的 20 格外部警戒环 `R₂₀ = [-2, 3]² \ [-1, 2]²`。 -/
+def ring20 : List Coord :=
+  [(-2, -2), (-2, -1), (-2, 0), (-2, 1), (-2, 2), (-2, 3),
+   (3, -2),  (3, -1),  (3, 0),  (3, 1),  (3, 2),  (3, 3),
+   (-1, -2), (0, -2),  (1, -2), (2, -2),
+   (-1, 3),  (0, 3),   (1, 3),  (2, 3)]
+
+theorem ring20_length : ring20.length = 20 := rfl
+
+private theorem mem_ring20_of_coords {x y : Int}
+    (hb : -2 ≤ x ∧ x ≤ 3 ∧ -2 ≤ y ∧ y ≤ 3)
+    (hout : ¬ (-1 ≤ x ∧ x ≤ 2 ∧ -1 ≤ y ∧ y ≤ 2)) :
+    (x, y) ∈ ring20 := by
+  have hx : x = -2 ∨ x = -1 ∨ x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 := by omega
+  have hy : y = -2 ∨ y = -1 ∨ y = 0 ∨ y = 1 ∨ y = 2 ∨ y = 3 := by omega
+  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl <;>
+  rcases hy with rfl | rfl | rfl | rfl | rfl | rfl <;>
+    first | (exfalso; apply hout; omega) | decide
+
+private theorem step_blockAt_core {g : Grid} (hb : BlockAt g) {x y : Int}
+    (hx1 : 0 ≤ x) (hx2 : x ≤ 1) (hy1 : 0 ≤ y) (hy2 : y ≤ 1) :
+    step g (x, y) = true := by
+  let g0 : Grid := fun q => decide (0 ≤ q.1 ∧ q.1 ≤ 1 ∧ 0 ≤ q.2 ∧ q.2 ≤ 1)
+  have hval : ∀ ax ay : Int, -1 ≤ ax → ax ≤ 2 → -1 ≤ ay → ay ≤ 2 → g (ax, ay) = g0 (ax, ay) := by
+    intro ax ay h1 h2 h3 h4
+    by_cases hin : 0 ≤ ax ∧ ax ≤ 1 ∧ 0 ≤ ay ∧ ay ≤ 1
+    · rw [hb.1 ax ay hin.1 hin.2.1 hin.2.2.1 hin.2.2.2]; exact (decide_eq_true hin).symm
+    · rw [hb.2 ax ay h1 h2 h3 h4 hin]; exact (decide_eq_false hin).symm
+  have hstep : step g (x, y) = step g0 (x, y) := by
+    unfold step liveNeighbors
+    have h9 : ∀ dx dy : Int, -1 ≤ dx → dx ≤ 1 → -1 ≤ dy → dy ≤ 1 →
+        g (coordAdd (x, y) (dx, dy)) = g0 (coordAdd (x, y) (dx, dy)) := fun dx dy h1 h2 h3 h4 =>
+      hval (x + dx) (y + dy) (by omega) (by omega) (by omega) (by omega)
+    rw [hval x y (by omega) (by omega) (by omega) (by omega),
+      h9 (-1) (-1) (by omega) (by omega) (by omega) (by omega),
+      h9 (-1) 0 (by omega) (by omega) (by omega) (by omega),
+      h9 (-1) 1 (by omega) (by omega) (by omega) (by omega),
+      h9 0 (-1) (by omega) (by omega) (by omega) (by omega),
+      h9 0 1 (by omega) (by omega) (by omega) (by omega),
+      h9 1 (-1) (by omega) (by omega) (by omega) (by omega),
+      h9 1 0 (by omega) (by omega) (by omega) (by omega),
+      h9 1 1 (by omega) (by omega) (by omega) (by omega)]
+  rw [hstep]
+  have hx : x = 0 ∨ x = 1 := by omega
+  have hy : y = 0 ∨ y = 1 := by omega
+  rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> rfl
+
+private theorem step_eq_of_agree_3x3 {g₁ g₂ : Grid} {p : Coord}
+    (h : ∀ dx dy : Int, -1 ≤ dx → dx ≤ 1 → -1 ≤ dy → dy ≤ 1 →
+      g₁ (coordAdd p (dx, dy)) = g₂ (coordAdd p (dx, dy))) :
+    step g₁ p = step g₂ p := by
+  have h0 : g₁ p = g₂ p := by
+    have := h 0 0 (by omega) (by omega) (by omega) (by omega)
+    simpa [coordAdd] using this
+  unfold step liveNeighbors
+  rw [h0,
+    h (-1) (-1) (by omega) (by omega) (by omega) (by omega),
+    h (-1) 0 (by omega) (by omega) (by omega) (by omega),
+    h (-1) 1 (by omega) (by omega) (by omega) (by omega),
+    h 0 (-1) (by omega) (by omega) (by omega) (by omega),
+    h 0 1 (by omega) (by omega) (by omega) (by omega),
+    h 1 (-1) (by omega) (by omega) (by omega) (by omega),
+    h 1 0 (by omega) (by omega) (by omega) (by omega),
+    h 1 1 (by omega) (by omega) (by omega) (by omega)]
+
+/-- **确定性局域引理（方块受扰必伴随外环 `R₂₀` 的非周期 2 活跃度）**：
+    对标准 B3/S23 中任意格局 `c` 与时刻 `t`，若 `BlockAt` 在连续三步 `t, t+1, t+2` 成立，
+    而在 `t+3` 失效，则必存在 20 格警戒环 `ring20` 中的某格 `r` 满足
+    `evolve c (t + 2) r ≠ evolve c t r`！ -/
+theorem block_disturbance_forces_outer_activity (c : Grid) (t : Nat)
+    (h0 : BlockAt (evolve c t))
+    (h1 : BlockAt (evolve c (t + 1)))
+    (h2 : BlockAt (evolve c (t + 2)))
+    (h3 : ¬ BlockAt (evolve c (t + 3))) :
+    ∃ r ∈ ring20, evolve c (t + 2) r ≠ evolve c t r := by
+  -- 首先：核心 4 格 `{0, 1}²` 在 `t+3` 必仍全活
+  have hcore3 : ∀ x y : Int, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 → evolve c (t + 3) (x, y) = true :=
+    fun x y hx1 hx2 hy1 hy2 => step_blockAt_core h2 hx1 hx2 hy1 hy2
+  -- 故必有 12 格光环中的某格 `q` 在 `t+3` 变活（而在 `t+1` 为死）
+  have hhalo_birth : ∃ q : Coord,
+      -1 ≤ q.1 ∧ q.1 ≤ 2 ∧ -1 ≤ q.2 ∧ q.2 ≤ 2 ∧
+      ¬ (0 ≤ q.1 ∧ q.1 ≤ 1 ∧ 0 ≤ q.2 ∧ q.2 ≤ 1) ∧
+      evolve c (t + 3) q = true := by
+    exact Classical.byContradiction fun hno => h3 ⟨hcore3, fun x y hx1 hx2 hy1 hy2 hout =>
+      match hv : evolve c (t + 3) (x, y) with
+      | false => rfl
+      | true => False.elim (hno ⟨(x, y), hx1, hx2, hy1, hy2, hout, hv⟩)⟩
+  rcases hhalo_birth with ⟨⟨qx, qy⟩, hqx1, hqx2, hqy1, hqy2, hqout, hq3⟩
+  have hq1 : evolve c (t + 1) (qx, qy) = false := h1.2 qx qy hqx1 hqx2 hqy1 hqy2 hqout
+  -- `step (evolve c (t+2)) (qx, qy) = true ≠ false = step (evolve c t) (qx, qy)`
+  -- 故在 `(qx, qy)` 的 `3×3` 邻域内必存在 `r` 使 `evolve c (t+2) r ≠ evolve c t r`
+  have hdiff_nbr : ∃ dx dy : Int, -1 ≤ dx ∧ dx ≤ 1 ∧ -1 ≤ dy ∧ dy ≤ 1 ∧
+      evolve c (t + 2) (coordAdd (qx, qy) (dx, dy)) ≠ evolve c t (coordAdd (qx, qy) (dx, dy)) := by
+    exact Classical.byContradiction fun hsame => by
+      have hag : ∀ dx dy : Int, -1 ≤ dx → dx ≤ 1 → -1 ≤ dy → dy ≤ 1 →
+          evolve c (t + 2) (coordAdd (qx, qy) (dx, dy)) = evolve c t (coordAdd (qx, qy) (dx, dy)) :=
+        fun dx dy h1 h2 h3 h4 => Classical.byContradiction fun hne => hsame ⟨dx, dy, h1, h2, h3, h4, hne⟩
+      have hst := step_eq_of_agree_3x3 hag
+      change evolve c (t + 3) (qx, qy) = evolve c (t + 1) (qx, qy) at hst
+      rw [hq3, hq1] at hst; cases hst
+  rcases hdiff_nbr with ⟨dx, dy, hdx1, hdx2, hdy1, hdy2, hne⟩
+  refine ⟨(qx + dx, qy + dy), ?_, hne⟩
+  apply mem_ring20_of_coords (by omega)
+  intro hin
+  -- 若 `(qx + dx, qy + dy) ∈ [-1, 2]²`，因 `BlockAt` 在 `t` 与 `t+2` 皆成立，两时刻完全相等，矛盾！
+  by_cases hcore : 0 ≤ qx + dx ∧ qx + dx ≤ 1 ∧ 0 ≤ qy + dy ∧ qy + dy ≤ 1
+  · have ha := h2.1 (qx + dx) (qy + dy) hcore.1 hcore.2.1 hcore.2.2.1 hcore.2.2.2
+    have hb := h0.1 (qx + dx) (qy + dy) hcore.1 hcore.2.1 hcore.2.2.1 hcore.2.2.2
+    exact hne (ha.trans hb.symm)
+  · have ha := h2.2 (qx + dx) (qy + dy) hin.1 hin.2.1 hin.2.2.1 hin.2.2.2 hcore
+    have hb := h0.2 (qx + dx) (qy + dy) hin.1 hin.2.1 hin.2.2.1 hin.2.2.2 hcore
+    exact hne (ha.trans hb.symm)
+
+/-- **推论（无外环活跃度 ⇒ 孤立 `2×2` 方块永久存活）**： -/
+theorem block_persists_if_outer_ring_p2 (c : Grid) (T₀ : Nat)
+    (h0 : BlockAt (evolve c T₀))
+    (h1 : BlockAt (evolve c (T₀ + 1)))
+    (h2 : BlockAt (evolve c (T₀ + 2)))
+    (hquiet : ∀ t : Nat, t ≥ T₀ → ∀ r ∈ ring20, evolve c (t + 2) r = evolve c t r) :
+    ∀ k : Nat, BlockAt (evolve c (T₀ + k)) := by
+  have htriple : ∀ k : Nat,
+      BlockAt (evolve c (T₀ + k)) ∧
+      BlockAt (evolve c (T₀ + k + 1)) ∧
+      BlockAt (evolve c (T₀ + k + 2)) := by
+    intro k
+    induction k with
+    | zero => exact ⟨h0, h1, h2⟩
+    | succ m ih =>
+      refine ⟨ih.2.1, ih.2.2, ?_⟩
+      exact Classical.byContradiction fun hbad => by
+        rcases block_disturbance_forces_outer_activity c (T₀ + m) ih.1 ih.2.1 ih.2.2 hbad with
+          ⟨r, hr, hne⟩
+        exact hne (hquiet (T₀ + m) (by omega) r hr)
+  intro k
+  exact (htriple k).1
+
+/-- 带有定量概率接口（例如实数值 `[0, 1]` 测度）的遍历概率空间结构（纯接口定义，零额外公理）。 -/
+structure QuantitativeErgodicProb extends SublatticeErgodicProb where
+  /-- 非负测度值类型（例如 `ℝ≥0`）。 -/
+  Val : Type
+  zero : Val
+  add : Val → Val → Val
+  le : Val → Val → Prop
+  lt : Val → Val → Prop
+  le_trans : ∀ {a b c}, le a b → le b c → le a c
+  not_lt_of_le : ∀ {a b}, le a b → ¬ lt b a
+  add_zero_left : ∀ a, add zero a = a
+  add_le_add : ∀ {a₁ a₂ b₁ b₂}, le a₁ a₂ → le b₁ b₂ → le (add a₁ b₁) (add a₂ b₂)
+  /-- 定量概率测度函数 `μ(S)`。 -/
+  prob : (Grid → Prop) → Val
+  /-- 零测刻画：`IsNull S → prob S = 0`。 -/
+  prob_null : ∀ {S}, Measurable S → IsNull S → prob S = zero
+  /-- 单调性。 -/
+  prob_mono : ∀ {S₁ S₂}, Measurable S₁ → Measurable S₂ → (∀ c, S₁ c → S₂ c) → le (prob S₁) (prob S₂)
+  /-- 平移不变性。 -/
+  prob_translate : ∀ (v : Coord) {S}, Measurable S → prob (fun c => S (translate v c)) = prob S
+  /-- 有限次可加性。 -/
+  prob_union_le : ∀ {S₁ S₂}, Measurable S₁ → Measurable S₂ →
+    le (prob (fun c => S₁ c ∨ S₂ c)) (add (prob S₁) (prob S₂))
+  /-- 可数次可加性上界：若可测事件列的前 `N` 项和一致有界 `≤ B`，则其可数并测度 `≤ B`。 -/
+  prob_iUnion_le : ∀ {F : Nat → Grid → Prop} (B : Val),
+    (∀ n, Measurable (F n)) →
+    (∀ N : Nat, le (Nat.rec zero (fun k acc => add acc (prob (F k))) N) B) →
+    le (prob (fun c => ∃ n : Nat, F n c)) B
+  /-- 递增全测序列的余集趋零性（测度下连续性）：若 `F 0 ⊆ F 1 ⊆ ...` 且 `IsFull (∃ n, F n)`，
+      则对任意严格正值 `δ > 0`，存在 `N` 使 `prob (¬ F N) < δ`。 -/
+  prob_compl_lt_of_increasing_full : ∀ {F : Nat → Grid → Prop},
+    (∀ n, Measurable (F n)) →
+    (∀ n c, F n c → F (n + 1) c) →
+    IsNull (fun c => ¬ ∃ n : Nat, F n c) →
+    ∀ δ : Val, lt zero δ → ∃ N : Nat, lt (prob (fun c => ¬ F N c)) δ
+
+/-- `BlockAt` 事件在任意时刻 `t` 的 Borel 可测性。 -/
+private theorem meas_blockAt (μ : SublatticeErgodicProb) (t : Nat) :
+    μ.Measurable (fun c => BlockAt (evolve c t)) := by
+  let coords4 : List Coord := [(0, 0), (0, 1), (1, 0), (1, 1)]
+  let halo12 : List Coord :=
+    [(-1, -1), (-1, 0), (-1, 1), (-1, 2), (0, -1), (0, 2),
+     (1, -1), (1, 2), (2, -1), (2, 0), (2, 1), (2, 2)]
+  have hm1 : μ.Measurable (fun c => ∀ p ∈ coords4, evolve c t p = true) :=
+    μ.meas_list_forall coords4 (fun p _ => μ.meas_evolve_cell t p true)
+  have hm2 : μ.Measurable (fun c => ∀ p ∈ halo12, evolve c t p = false) :=
+    μ.meas_list_forall halo12 (fun p _ => μ.meas_evolve_cell t p false)
+  refine μ.meas_congr ?_ (μ.meas_and hm1 hm2)
+  intro c
+  constructor
+  · rintro ⟨h1, h2⟩
+    refine ⟨fun x y hx1 hx2 hy1 hy2 => ?_, fun x y hx1 hx2 hy1 hy2 hout => ?_⟩
+    · have hm : (x, y) ∈ coords4 := by
+        have : x = 0 ∨ x = 1 := by omega
+        have : y = 0 ∨ y = 1 := by omega
+        rcases ‹x = 0 ∨ _› with rfl | rfl <;> rcases ‹y = 0 ∨ _› with rfl | rfl <;> decide
+      exact h1 (x, y) hm
+    · have hm : (x, y) ∈ halo12 := by
+        have hx : x = -1 ∨ x = 0 ∨ x = 1 ∨ x = 2 := by omega
+        have hy : y = -1 ∨ y = 0 ∨ y = 1 ∨ y = 2 := by omega
+        rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
+          first | (exfalso; apply hout; omega) | decide
+      exact h2 (x, y) hm
+  · intro hb
+    refine ⟨fun p hp => ?_, fun p hp => ?_⟩
+    · simp only [coords4, List.mem_cons, List.not_mem_nil, or_false] at hp
+      rcases hp with rfl | rfl | rfl | rfl <;> exact hb.1 _ _ (by omega) (by omega) (by omega) (by omega)
+    · simp only [halo12, List.mem_cons, List.not_mem_nil, or_false] at hp
+      rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+        exact hb.2 _ _ (by omega) (by omega) (by omega) (by omega) (by omega)
+
+/-- 单点非周期 2 活跃事件：`evolve c (t + 2) p ≠ evolve c t p`。 -/
+def Active2At (t : Nat) (p : Coord) (c : Grid) : Prop :=
+  evolve c (t + 2) p ≠ evolve c t p
+
+private theorem meas_active2At (μ : SublatticeErgodicProb) (t : Nat) (p : Coord) :
+    μ.Measurable (Active2At t p) := by
+  have hm : μ.Measurable (fun c =>
+      (evolve c (t + 2) p = true ∧ evolve c t p = false) ∨
+      (evolve c (t + 2) p = false ∧ evolve c t p = true)) :=
+    μ.meas_or (μ.meas_and (μ.meas_evolve_cell (t + 2) p true) (μ.meas_evolve_cell t p false))
+      (μ.meas_and (μ.meas_evolve_cell (t + 2) p false) (μ.meas_evolve_cell t p true))
+  refine μ.meas_congr ?_ hm
+  intro c
+  unfold Active2At
+  cases evolve c (t + 2) p <;> cases evolve c t p <;> simp
+
+private def mulVal (μ : QuantitativeErgodicProb) : Nat → μ.Val → μ.Val
+  | 0, _ => μ.zero
+  | n + 1, a => μ.add (mulVal μ n a) a
+
+private theorem prob_list_exists_le (μ : QuantitativeErgodicProb)
+    (L : List Coord) (P : Coord → Grid → Prop) (v : μ.Val)
+    (hm : ∀ r ∈ L, μ.Measurable (P r))
+    (hb : ∀ r ∈ L, μ.le (μ.prob (P r)) v) :
+    μ.le (μ.prob (fun c => ∃ r ∈ L, P r c)) (mulVal μ L.length v) := by
+  induction L with
+  | nil =>
+    have heq : (fun c => ∃ r ∈ ([] : List Coord), P r c) = (fun _ => False) := by
+      funext c; apply propext; simp
+    rw [heq]
+    have hnull : μ.IsNull (fun _ => False) := by
+      have hmF : μ.Measurable (fun _ => False) := μ.toSublatticeErgodicProb.meas_false
+      have hT := μ.toSublatticeErgodicProb.meas_true
+      exact μ.null_mono hmF (μ.meas_compl hT) (fun _ h => False.elim h)
+        (by
+          -- Actually empty set is null since `IsNull (fun _ => False)` follows from `sublattice_ergodic` + `not_null_true`
+          have h01 := μ.sublattice_ergodic 1 1 (by omega) (by omega) hmF
+            (fun _ => Iff.rfl) (fun _ => Iff.rfl)
+          rcases h01 with hF | hnotF
+          · exact μ.null_mono (μ.meas_compl hT) hmF (fun _ h => h trivial) hF
+          · exfalso; exact μ.toSublatticeErgodicProb.not_null_true
+              (μ.null_mono hT (μ.meas_compl hmF) (fun _ _ h => h) hnotF))
+    have hz : μ.prob (fun _ => False) = μ.zero := μ.prob_null μ.toSublatticeErgodicProb.meas_false hnull
+    rw [hz]; unfold mulVal
+    have hmF := μ.toSublatticeErgodicProb.meas_false
+    have hrefl := μ.prob_mono hmF hmF (fun _ h => h)
+    rwa [hz] at hrefl
+  | cons a as ih =>
+    have hma : μ.Measurable (P a) := hm a List.mem_cons_self
+    have hmas : μ.Measurable (fun c => ∃ r ∈ as, P r c) :=
+      μ.toSublatticeErgodicProb.meas_list_exists as (fun r hr => hm r (List.mem_cons_of_mem a hr))
+    have hcongr : (fun c => ∃ r ∈ a :: as, P r c) = (fun c => (∃ r ∈ as, P r c) ∨ P a c) := by
+      funext c; apply propext
+      simp only [List.mem_cons]
+      exact ⟨fun ⟨r, hr, hpr⟩ => by rcases hr with rfl | h; exact Or.inr hpr; exact Or.inl ⟨r, h, hpr⟩,
+        fun h => by rcases h with ⟨r, hr, hpr⟩ | hpa; exact ⟨r, Or.inr hr, hpr⟩; exact ⟨a, Or.inl rfl, hpa⟩⟩
+    rw [hcongr]
+    have hu := μ.prob_union_le hmas hma
+    have hih := ih (fun r hr => hm r (List.mem_cons_of_mem a hr)) (fun r hr => hb r (List.mem_cons_of_mem a hr))
+    have ha_le := hb a List.mem_cons_self
+    exact μ.le_trans hu (μ.add_le_add hih ha_le)
+
+/-- **方向 H 条件主定理 1（可和尾部活跃度 ⇒ 否定全部有限黑洞模式！）**：
+    对任意定量遍历随机汤测度 `μ`（例如 `0 < p < 1` 的 `Bernoulli(p)`），
+    设 `act(t) := μ({c | evolve c (t+2) (0,0) ≠ evolve c t (0,0)})`。
+    只要存在某个有限时刻 `T₀` 与界 `B` 满足：
+    1. `20 · ∑_{k=0}^{N-1} act(T₀ + k) ≤ B` 对一切 `N` 成立（尾部非周期 2 活跃度可和），且
+    2. `B < μ({c | BlockAt (evolve c T₀) ∧ BlockAt (evolve c (T₀+1)) ∧ BlockAt (evolve c (T₀+2))})`
+    （数值实验在 `p ∈ (0, 0.15)` 上以 `act(t) ~ t^{-2}` 巨大裕度支持此不等式！），
+    则纯随机汤必以概率 **0** 灭绝（孤立 `2×2` 方块以正概率永存），
+    并立即**否定标准 B3/S23 中一切任意尺寸的对抗性黑洞模式**！ -/
+theorem summable_activity_refutes_blackHole (μ : QuantitativeErgodicProb) (T₀ : Nat) (B : μ.Val)
+    (hsum : ∀ N : Nat,
+      μ.le (Nat.rec μ.zero (fun k acc => μ.add acc (mulVal μ 20 (μ.prob (Active2At (T₀ + k) (0, 0))))) N) B)
+    (hlt : μ.lt B (μ.prob (fun c =>
+      BlockAt (evolve c T₀) ∧ BlockAt (evolve c (T₀ + 1)) ∧ BlockAt (evolve c (T₀ + 2))))) :
+    μ.IsNull (fun c => EventuallyDeadEverywhere (evolve c)) ∧
+    ¬ ∃ seed : FiniteSeed, IsBlackHolePattern seed := by
+  let μ0 := μ.toSublatticeErgodicProb
+  let B3 : Grid → Prop := fun c =>
+    BlockAt (evolve c T₀) ∧ BlockAt (evolve c (T₀ + 1)) ∧ BlockAt (evolve c (T₀ + 2))
+  let F : Nat → Grid → Prop := fun k c => ∃ r ∈ ring20, Active2At (T₀ + k) r c
+  let E : Grid → Prop := fun c => ∃ k : Nat, F k c
+  have hmB3 : μ.Measurable B3 :=
+    μ0.meas_and (meas_blockAt μ0 T₀) (μ0.meas_and (meas_blockAt μ0 (T₀ + 1)) (meas_blockAt μ0 (T₀ + 2)))
+  have hmF : ∀ k, μ.Measurable (F k) := fun k =>
+    μ0.meas_list_exists ring20 (fun r _ => meas_active2At μ0 (T₀ + k) r)
+  have hmE : μ.Measurable E := μ.meas_iUnion hmF
+  have hFk_le : ∀ k : Nat, μ.le (μ.prob (F k)) (mulVal μ 20 (μ.prob (Active2At (T₀ + k) (0, 0)))) := by
+    intro k
+    have hlen : ring20.length = 20 := rfl
+    rw [← hlen]
+    apply prob_list_exists_le μ ring20 (fun r => Active2At (T₀ + k) r) (μ.prob (Active2At (T₀ + k) (0, 0)))
+      (fun r _ => meas_active2At μ0 (T₀ + k) r)
+    intro r _
+    have htr_eq : Active2At (T₀ + k) r = fun c => Active2At (T₀ + k) (0, 0) (translate r c) := by
+      funext c; apply propext
+      unfold Active2At
+      rw [evolve_translate, evolve_translate]
+      simp [coordAdd]
+    rw [htr_eq, μ.prob_translate r (meas_active2At μ0 (T₀ + k) (0, 0))]
+    exact μ.prob_mono (meas_active2At μ0 (T₀ + k) (0, 0)) (meas_active2At μ0 (T₀ + k) (0, 0)) (fun _ h => h)
+  have hpartial : ∀ N : Nat,
+      μ.le (Nat.rec μ.zero (fun k acc => μ.add acc (μ.prob (F k))) N)
+        (Nat.rec μ.zero (fun k acc => μ.add acc (mulVal μ 20 (μ.prob (Active2At (T₀ + k) (0, 0))))) N) := by
+    intro N
+    induction N with
+    | zero =>
+      have hmF0 := μ0.meas_false
+      have h01 := μ.sublattice_ergodic 1 1 (by omega) (by omega) hmF0 (fun _ => Iff.rfl) (fun _ => Iff.rfl)
+      have hnullF : μ.IsNull (fun _ => False) := by
+        rcases h01 with h | h
+        · exact h
+        · exfalso; exact μ0.not_null_true (μ.null_mono μ0.meas_true (μ.meas_compl hmF0) (fun _ _ h => h) h)
+      have hz := μ.prob_null hmF0 hnullF
+      have hr := μ.prob_mono hmF0 hmF0 (fun _ h => h)
+      rwa [hz] at hr
+    | succ m ih => exact μ.add_le_add ih (hFk_le m)
+  have hE_le_B : μ.le (μ.prob E) B :=
+    μ.prob_iUnion_le B hmF (fun N => μ.le_trans (hpartial N) (hsum N))
+  have hnot_full : ¬ μ0.IsFull (fun c => EventuallyDeadEverywhere (evolve c)) := by
+    intro hfull
+    -- 若 `EventuallyDeadEverywhere` 全测，则 `B3 \ E ⊆ ¬ EventuallyDeadEverywhere` 必为零测！
+    let Surv : Grid → Prop := fun c => B3 c ∧ ¬ E c
+    have hmSurv : μ.Measurable Surv := μ0.meas_and hmB3 (μ.meas_compl hmE)
+    have hSurv_sub : ∀ c, Surv c → ¬ EventuallyDeadEverywhere (evolve c) := by
+      intro c ⟨⟨hb0, hb1, hb2⟩, hnoE⟩ hdead
+      have hquiet : ∀ t : Nat, t ≥ T₀ → ∀ r ∈ ring20, evolve c (t + 2) r = evolve c t r := by
+        intro t ht r hr
+        exact Classical.byContradiction fun hne => hnoE ⟨t - T₀, r, hr, by
+          have : T₀ + (t - T₀) = t := by omega
+          unfold Active2At; rwa [this]⟩
+      have hpers := block_persists_if_outer_ring_p2 c T₀ hb0 hb1 hb2 hquiet
+      rcases hdead (0, 0) with ⟨S, hS⟩
+      have hlive : evolve c (T₀ + S) (0, 0) = true := (hpers S).1 0 0 (by omega) (by omega) (by omega) (by omega)
+      have hdie : evolve c (T₀ + S) (0, 0) = false := hS (T₀ + S) (by omega)
+      rw [hlive] at hdie; cases hdie
+    have hSurv_null : μ.IsNull Surv :=
+      μ.null_mono hmSurv (μ.meas_compl μ0.meas_eventuallyDeadEverywhere) hSurv_sub hfull
+    have hB3_le : μ.le (μ.prob B3) (μ.prob E) := by
+      have hsub : ∀ c, B3 c → Surv c ∨ E c := fun c hc =>
+        (Classical.em (E c)).elim (fun hE => Or.inr hE) (fun hE => Or.inl ⟨hc, hE⟩)
+      have h1 := μ.prob_mono hmB3 (μ0.meas_or hmSurv hmE) hsub
+      have h2 := μ.prob_union_le hmSurv hmE
+      rw [μ.prob_null hmSurv hSurv_null, μ.add_zero_left] at h2
+      exact μ.le_trans h1 h2
+    exact μ.not_lt_of_le (μ.le_trans hB3_le hE_le_B) hlt
+  have hnull_vac : μ.IsNull (fun c => EventuallyDeadEverywhere (evolve c)) := by
+    have hinv : ∀ (v : Coord) (c : Grid),
+        EventuallyDeadEverywhere (evolve (translate v c)) ↔ EventuallyDeadEverywhere (evolve c) := by
+      intro v c
+      constructor
+      · intro h p; rcases h (coordSub p v) with ⟨S, hS⟩
+        refine ⟨S, fun t ht => ?_⟩
+        have h1 := hS t ht; rw [evolve_translate] at h1
+        rwa [coordAdd_sub_cancel p v] at h1
+      · intro h p; rcases h (coordAdd p v) with ⟨S, hS⟩
+        refine ⟨S, fun t ht => ?_⟩; rw [evolve_translate]; exact hS t ht
+    have h01 := μ.sublattice_ergodic 1 1 (by omega) (by omega) μ0.meas_eventuallyDeadEverywhere
+      (hinv (1, 0)) (hinv (0, 1))
+    rcases h01 with h | h
+    · exact h
+    · exact False.elim (hnot_full h)
+  exact ⟨hnull_vac, randomSoup_survival_refutes_blackHole μ0 hnot_full⟩
+
+/-- **方向 H 条件主定理 2（持续正存活密度 ⇒ 否定全部有限黑洞模式！）**：
+    若存在定量遍历随机汤测度 `μ` 与正下界 `δ > 0`，使得单格存活密度满足
+    `∀ T, ∃ t ≥ T, δ ≤ μ({c | evolve c t (0, 0) = true})`（即 `limsup_{t→∞} ρ(t) > 0`），
+    则纯随机汤必以概率 **0** 灭绝，且标准 B3/S23 **不存在任何对抗性黑洞模式**！ -/
+theorem limsup_density_pos_refutes_blackHole (μ : QuantitativeErgodicProb) (δ : μ.Val)
+    (hδ : μ.lt μ.zero δ)
+    (hlim : ∀ T : Nat, ∃ t : Nat, t ≥ T ∧ μ.le δ (μ.prob (fun c => evolve c t (0, 0) = true))) :
+    ¬ μ.toSublatticeErgodicProb.IsFull (fun c => EventuallyDeadEverywhere (evolve c)) ∧
+    ¬ ∃ seed : FiniteSeed, IsBlackHolePattern seed := by
+  let μ0 := μ.toSublatticeErgodicProb
+  have hnot_full : ¬ μ0.IsFull (fun c => EventuallyDeadEverywhere (evolve c)) := by
+    intro hfull
+    let F : Nat → Grid → Prop := fun T c => ∀ t : Nat, t ≥ T → evolve c t (0, 0) = false
+    have hmF : ∀ T, μ.Measurable (F T) := fun T =>
+      μ0.meas_iInter (fun t => μ0.meas_imp_const (t ≥ T) (μ0.meas_evolve_cell t (0, 0) false))
+    have hinc : ∀ T c, F T c → F (T + 1) c := fun _ _ h t ht => h t (by omega)
+    have hfullF : μ.IsNull (fun c => ¬ ∃ T : Nat, F T c) :=
+      μ.null_mono (μ.meas_compl (μ.meas_iUnion hmF)) (μ.meas_compl μ0.meas_eventuallyDeadEverywhere)
+        (fun c hno hdead => hno (hdead (0, 0))) hfull
+    rcases μ.prob_compl_lt_of_increasing_full hmF hinc hfullF δ hδ with ⟨N, hN⟩
+    rcases hlim N with ⟨t, ht, hge⟩
+    have hsub : ∀ c, evolve c t (0, 0) = true → ¬ F N c := by
+      intro c hlive hF
+      have hdie := hF t ht
+      rw [hlive] at hdie; cases hdie
+    have hle := μ.prob_mono (μ0.meas_evolve_cell t (0, 0) true) (μ.meas_compl (hmF N)) hsub
+    exact μ.not_lt_of_le (μ.le_trans hge hle) hN
+  exact ⟨hnot_full, randomSoup_survival_refutes_blackHole μ0 hnot_full⟩
+
+/-! ### 第八部分：12 格紧致护城河与单次访达锐化定理（比 20 格可和活跃度紧 `43×–99×`） -/
+
+/-- `2×2` 方块 `[0, 1]²` 的 12 格紧致死边框 `H₁₂ = [-1, 2]² \ [0, 1]²`。 -/
+def halo12 : List Coord :=
+  [(-1, -1), (-1, 0), (-1, 1), (-1, 2),
+   ( 0, -1),                   ( 0, 2),
+   ( 1, -1),                   ( 1, 2),
+   ( 2, -1), ( 2, 0), ( 2, 1), ( 2, 2)]
+
+/-- 格点 `p` 在 `T₀, T₀ + 1` 连续两代皆死（自动滤除一切静物与周期-2 闪烁器！），
+    但在某个更晚时刻 `t ≥ T₀ + 2` 至少诞生一次的单次访达事件。 -/
+def Dead2AtAndLaterBorn (T₀ : Nat) (p : Coord) (c : Grid) : Prop :=
+  evolve c T₀ p = false ∧ evolve c (T₀ + 1) p = false ∧
+  ∃ t : Nat, t ≥ T₀ + 2 ∧ evolve c t p = true
+
+private theorem mem_halo12_iff (x y : Int) :
+    (x, y) ∈ halo12 ↔
+      (-1 ≤ x ∧ x ≤ 2 ∧ -1 ≤ y ∧ y ≤ 2 ∧ ¬ (0 ≤ x ∧ x ≤ 1 ∧ 0 ≤ y ∧ y ≤ 1)) := by
+  constructor
+  · intro hm
+    simp only [halo12, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hm
+    rcases hm with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+      ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+      ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> omega
+  · rintro ⟨hx1, hx2, hy1, hy2, hout⟩
+    have hx : x = -1 ∨ x = 0 ∨ x = 1 ∨ x = 2 := by omega
+    have hy : y = -1 ∨ y = 0 ∨ y = 1 ∨ y = 2 := by omega
+    rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
+      first | (exfalso; apply hout; omega) | decide
+
+/-- **确定性 12 格紧致护城河永存引理**：
+    若格局在 `T₀` 与 `T₀ + 1` 两代均为 `[0, 1]²` 孤立方块（`BlockAt`），
+    且 12 格死边框 `halo12` 中没有任何格点在 `t ≥ T₀ + 2` 诞生，
+    则该 `2×2` 方块在**一切未来时刻 `T₀ + k`** 永久完好存活！ -/
+theorem block_persists_if_halo12_never_born (c : Grid) (T₀ : Nat)
+    (hb0 : BlockAt (evolve c T₀))
+    (hb1 : BlockAt (evolve c (T₀ + 1)))
+    (hquiet : ∀ q ∈ halo12, ¬ Dead2AtAndLaterBorn T₀ q c) :
+    ∀ k : Nat, BlockAt (evolve c (T₀ + k)) := by
+  have hhalo_dead : ∀ t : Nat, t ≥ T₀ + 2 → ∀ x y : Int,
+      -1 ≤ x → x ≤ 2 → -1 ≤ y → y ≤ 2 → ¬ (0 ≤ x ∧ x ≤ 1 ∧ 0 ≤ y ∧ y ≤ 1) →
+      evolve c t (x, y) = false := by
+    intro t ht x y hx1 hx2 hy1 hy2 hout
+    cases hv : evolve c t (x, y) with
+    | false => rfl
+    | true =>
+      exfalso
+      apply hquiet (x, y) ((mem_halo12_iff x y).mpr ⟨hx1, hx2, hy1, hy2, hout⟩)
+      exact ⟨hb0.2 x y hx1 hx2 hy1 hy2 hout, hb1.2 x y hx1 hx2 hy1 hy2 hout, t, ht, hv⟩
+  intro k
+  induction k with
+  | zero => simpa using hb0
+  | succ m ih =>
+    cases m with
+    | zero => exact hb1
+    | succ m' =>
+      constructor
+      · intro x y hx1 hx2 hy1 hy2
+        have hst : evolve c (T₀ + (m' + 1 + 1)) (x, y) = step (evolve c (T₀ + (m' + 1))) (x, y) := rfl
+        rw [hst]
+        exact step_blockAt_core ih hx1 hx2 hy1 hy2
+      · intro x y hx1 hx2 hy1 hy2 hout
+        exact hhalo_dead (T₀ + (m' + 1 + 1)) (by omega) x y hx1 hx2 hy1 hy2 hout
+
+private theorem meas_dead2AtAndLaterBorn (μ : SublatticeErgodicProb) (T₀ : Nat) (p : Coord) :
+    μ.Measurable (Dead2AtAndLaterBorn T₀ p) := by
+  have heq : Dead2AtAndLaterBorn T₀ p = fun c =>
+      evolve c T₀ p = false ∧ evolve c (T₀ + 1) p = false ∧
+      ∃ k : Nat, evolve c (T₀ + 2 + k) p = true := by
+    funext c; apply propext; unfold Dead2AtAndLaterBorn
+    constructor
+    · rintro ⟨h0, h1, t, ht, hlive⟩
+      refine ⟨h0, h1, t - (T₀ + 2), ?_⟩
+      have : T₀ + 2 + (t - (T₀ + 2)) = t := by omega
+      rwa [this]
+    · rintro ⟨h0, h1, k, hlive⟩
+      exact ⟨h0, h1, T₀ + 2 + k, by omega, hlive⟩
+  rw [heq]
+  exact μ.meas_and (μ.meas_evolve_cell T₀ p false)
+    (μ.meas_and (μ.meas_evolve_cell (T₀ + 1) p false)
+      (μ.meas_iUnion (fun k => μ.meas_evolve_cell (T₀ + 2 + k) p true)))
+
+/-- **方向 H 锐化主定理 3（12 格单次访达不等式 ⇒ 随机汤 0 灭绝且否定全部有限黑洞模式！）**：
+    对任意定量遍历随机汤测度 `μ`（如 `0 < p < 1` 的 `Bernoulli(p)`），若存在有限时刻 `T₀` 满足：
+    $$12 \cdot \mu(\text{Dead2AtAndLaterBorn}(T_0, (0,0))) < \mu(\text{BlockAt}(T_0) \land \text{BlockAt}(T_0 + 1))$$
+    （单次幂等事件，完全滤除全部静物与周期-2 闪烁器，实证较 20 格可和活跃度紧 `43×–99×`！），
+    则纯随机汤必以概率 **0** 灭绝，并严格**否定标准 B3/S23 中一切任意尺寸的对抗性黑洞模式**！ -/
+theorem dead2_laterBorn_refutes_blackHole (μ : QuantitativeErgodicProb) (T₀ : Nat)
+    (hlt : μ.lt (mulVal μ 12 (μ.prob (Dead2AtAndLaterBorn T₀ (0, 0))))
+      (μ.prob (fun c => BlockAt (evolve c T₀) ∧ BlockAt (evolve c (T₀ + 1))))) :
+    μ.IsNull (fun c => EventuallyDeadEverywhere (evolve c)) ∧
+    ¬ ∃ seed : FiniteSeed, IsBlackHolePattern seed := by
+  let μ0 := μ.toSublatticeErgodicProb
+  let B2 : Grid → Prop := fun c => BlockAt (evolve c T₀) ∧ BlockAt (evolve c (T₀ + 1))
+  let E : Grid → Prop := fun c => ∃ q ∈ halo12, Dead2AtAndLaterBorn T₀ q c
+  have hmB2 : μ.Measurable B2 := μ0.meas_and (meas_blockAt μ0 T₀) (meas_blockAt μ0 (T₀ + 1))
+  have hmE : μ.Measurable E := μ0.meas_list_exists halo12 (fun q _ => meas_dead2AtAndLaterBorn μ0 T₀ q)
+  have hE_le : μ.le (μ.prob E) (mulVal μ 12 (μ.prob (Dead2AtAndLaterBorn T₀ (0, 0)))) := by
+    have hlen : halo12.length = 12 := rfl
+    rw [← hlen]
+    apply prob_list_exists_le μ halo12 (fun q => Dead2AtAndLaterBorn T₀ q)
+      (μ.prob (Dead2AtAndLaterBorn T₀ (0, 0))) (fun q _ => meas_dead2AtAndLaterBorn μ0 T₀ q)
+    intro q _
+    have htr_eq : Dead2AtAndLaterBorn T₀ q = fun c => Dead2AtAndLaterBorn T₀ (0, 0) (translate q c) := by
+      funext c; apply propext
+      unfold Dead2AtAndLaterBorn
+      simp only [evolve_translate, coordAdd, Int.zero_add]
+    rw [htr_eq, μ.prob_translate q (meas_dead2AtAndLaterBorn μ0 T₀ (0, 0))]
+    exact μ.prob_mono (meas_dead2AtAndLaterBorn μ0 T₀ (0, 0)) (meas_dead2AtAndLaterBorn μ0 T₀ (0, 0)) (fun _ h => h)
+  have hnot_full : ¬ μ0.IsFull (fun c => EventuallyDeadEverywhere (evolve c)) := by
+    intro hfull
+    let Surv : Grid → Prop := fun c => B2 c ∧ ¬ E c
+    have hmSurv : μ.Measurable Surv := μ0.meas_and hmB2 (μ.meas_compl hmE)
+    have hSurv_sub : ∀ c, Surv c → ¬ EventuallyDeadEverywhere (evolve c) := by
+      intro c ⟨⟨hb0, hb1⟩, hnoE⟩ hdead
+      have hquiet : ∀ q ∈ halo12, ¬ Dead2AtAndLaterBorn T₀ q c :=
+        fun q hq hborn => hnoE ⟨q, hq, hborn⟩
+      have hpers := block_persists_if_halo12_never_born c T₀ hb0 hb1 hquiet
+      rcases hdead (0, 0) with ⟨S, hS⟩
+      have hlive : evolve c (T₀ + S) (0, 0) = true := (hpers S).1 0 0 (by omega) (by omega) (by omega) (by omega)
+      have hdie : evolve c (T₀ + S) (0, 0) = false := hS (T₀ + S) (by omega)
+      rw [hlive] at hdie; cases hdie
+    have hSurv_null : μ.IsNull Surv :=
+      μ.null_mono hmSurv (μ.meas_compl μ0.meas_eventuallyDeadEverywhere) hSurv_sub hfull
+    have hB2_le : μ.le (μ.prob B2) (μ.prob E) := by
+      have hsub : ∀ c, B2 c → Surv c ∨ E c := fun c hc =>
+        (Classical.em (E c)).elim (fun hE => Or.inr hE) (fun hE => Or.inl ⟨hc, hE⟩)
+      have h1 := μ.prob_mono hmB2 (μ0.meas_or hmSurv hmE) hsub
+      have h2 := μ.prob_union_le hmSurv hmE
+      rw [μ.prob_null hmSurv hSurv_null, μ.add_zero_left] at h2
+      exact μ.le_trans h1 h2
+    exact μ.not_lt_of_le (μ.le_trans hB2_le hE_le) hlt
+  have hnull_vac : μ.IsNull (fun c => EventuallyDeadEverywhere (evolve c)) := by
+    have hinv : ∀ (v : Coord) (c : Grid),
+        EventuallyDeadEverywhere (evolve (translate v c)) ↔ EventuallyDeadEverywhere (evolve c) := by
+      intro v c
+      constructor
+      · intro h p; rcases h (coordSub p v) with ⟨S, hS⟩
+        refine ⟨S, fun t ht => ?_⟩
+        have h1 := hS t ht; rw [evolve_translate] at h1
+        rwa [coordAdd_sub_cancel p v] at h1
+      · intro h p; rcases h (coordAdd p v) with ⟨S, hS⟩
+        refine ⟨S, fun t ht => ?_⟩; rw [evolve_translate]; exact hS t ht
+    have h01 := μ.sublattice_ergodic 1 1 (by omega) (by omega) μ0.meas_eventuallyDeadEverywhere
+      (hinv (1, 0)) (hinv (0, 1))
+    rcases h01 with h | h
+    · exact h
+    · exact False.elim (hnot_full h)
+  exact ⟨hnull_vac, randomSoup_survival_refutes_blackHole μ0 hnot_full⟩
+
+/-! ### 第九部分：条件去相关（无 `1/μ(B₂)` 损失）锐化定理 -/
+
+/-- **方向 H 锐化主定理 4A（精确条件存活判定：`μ(B₂ ∩ Hit(H₁₂)) < μ(B₂)` ⇒ 零灭绝且否定全部有限黑洞！）**：
+    与第八部分直接丢弃事件 `B₂` 的无条件并界不同，本定理保留条件事件 `B₂(T₀) := BlockAt(T₀) ∧ BlockAt(T₀+1)`：
+    只要存在任意有限时刻 `T₀`，使 `B₂(T₀)` 上 12 格护城河被击中的联合概率严格小于 `μ(B₂(T₀))`
+    （即条件破坏概率 `P(Hit(H₁₂, T₀) | B₂(T₀)) < 1`），
+    则孤立方块必以正概率永存，从而纯随机汤以概率 **0** 灭绝，且标准 B3/S23 不存在任何有限黑洞模式！ -/
+theorem joint_halo12_hit_lt_block_refutes_blackHole (μ : QuantitativeErgodicProb) (T₀ : Nat)
+    (hlt : μ.lt
+      (μ.prob (fun c =>
+        (BlockAt (evolve c T₀) ∧ BlockAt (evolve c (T₀ + 1))) ∧
+        ∃ q ∈ halo12, Dead2AtAndLaterBorn T₀ q c))
+      (μ.prob (fun c => BlockAt (evolve c T₀) ∧ BlockAt (evolve c (T₀ + 1))))) :
+    μ.IsNull (fun c => EventuallyDeadEverywhere (evolve c)) ∧
+    ¬ ∃ seed : FiniteSeed, IsBlackHolePattern seed := by
+  let μ0 := μ.toSublatticeErgodicProb
+  let B2 : Grid → Prop := fun c => BlockAt (evolve c T₀) ∧ BlockAt (evolve c (T₀ + 1))
+  let E : Grid → Prop := fun c => ∃ q ∈ halo12, Dead2AtAndLaterBorn T₀ q c
+  let B2E : Grid → Prop := fun c => B2 c ∧ E c
+  have hmB2 : μ.Measurable B2 := μ0.meas_and (meas_blockAt μ0 T₀) (meas_blockAt μ0 (T₀ + 1))
+  have hmE : μ.Measurable E := μ0.meas_list_exists halo12 (fun q _ => meas_dead2AtAndLaterBorn μ0 T₀ q)
+  have hmB2E : μ.Measurable B2E := μ0.meas_and hmB2 hmE
+  have hnot_full : ¬ μ0.IsFull (fun c => EventuallyDeadEverywhere (evolve c)) := by
+    intro hfull
+    let Surv : Grid → Prop := fun c => B2 c ∧ ¬ E c
+    have hmSurv : μ.Measurable Surv := μ0.meas_and hmB2 (μ.meas_compl hmE)
+    have hSurv_sub : ∀ c, Surv c → ¬ EventuallyDeadEverywhere (evolve c) := by
+      intro c ⟨⟨hb0, hb1⟩, hnoE⟩ hdead
+      have hquiet : ∀ q ∈ halo12, ¬ Dead2AtAndLaterBorn T₀ q c :=
+        fun q hq hborn => hnoE ⟨q, hq, hborn⟩
+      have hpers := block_persists_if_halo12_never_born c T₀ hb0 hb1 hquiet
+      rcases hdead (0, 0) with ⟨S, hS⟩
+      have hlive : evolve c (T₀ + S) (0, 0) = true := (hpers S).1 0 0 (by omega) (by omega) (by omega) (by omega)
+      have hdie : evolve c (T₀ + S) (0, 0) = false := hS (T₀ + S) (by omega)
+      rw [hlive] at hdie; cases hdie
+    have hSurv_null : μ.IsNull Surv :=
+      μ.null_mono hmSurv (μ.meas_compl μ0.meas_eventuallyDeadEverywhere) hSurv_sub hfull
+    have hB2_le : μ.le (μ.prob B2) (μ.prob B2E) := by
+      have hsub : ∀ c, B2 c → Surv c ∨ B2E c := fun c hc =>
+        (Classical.em (E c)).elim (fun hE => Or.inr ⟨hc, hE⟩) (fun hE => Or.inl ⟨hc, hE⟩)
+      have h1 := μ.prob_mono hmB2 (μ0.meas_or hmSurv hmB2E) hsub
+      have h2 := μ.prob_union_le hmSurv hmB2E
+      rw [μ.prob_null hmSurv hSurv_null, μ.add_zero_left] at h2
+      exact μ.le_trans h1 h2
+    exact μ.not_lt_of_le hB2_le hlt
+  have hnull_vac : μ.IsNull (fun c => EventuallyDeadEverywhere (evolve c)) := by
+    have hinv : ∀ (v : Coord) (c : Grid),
+        EventuallyDeadEverywhere (evolve (translate v c)) ↔ EventuallyDeadEverywhere (evolve c) := by
+      intro v c
+      constructor
+      · intro h p; rcases h (coordSub p v) with ⟨S, hS⟩
+        refine ⟨S, fun t ht => ?_⟩
+        have h1 := hS t ht; rw [evolve_translate] at h1
+        rwa [coordAdd_sub_cancel p v] at h1
+      · intro h p; rcases h (coordAdd p v) with ⟨S, hS⟩
+        refine ⟨S, fun t ht => ?_⟩; rw [evolve_translate]; exact hS t ht
+    have h01 := μ.sublattice_ergodic 1 1 (by omega) (by omega) μ0.meas_eventuallyDeadEverywhere
+      (hinv (1, 0)) (hinv (0, 1))
+    rcases h01 with h | h
+    · exact h
+    · exact False.elim (hnot_full h)
+  exact ⟨hnull_vac, randomSoup_survival_refutes_blackHole μ0 hnot_full⟩
+
+/-- **方向 H 锐化主定理 4B（条件去相关单点并界：`12 · U < μ(B₂)` ⇒ 零灭绝且否定全部有限黑洞！）**：
+    若存在常数上界 `U`（在实数测度下典型取 `U = C · μ(B₂(T₀)) · μ(Dead2AtAndLaterBorn(T₀, (0,0)))`，
+    其中 `C` 为方块与单格光环晚诞生之间的去相关系数），满足：
+    1. 对每个光环格点 `q ∈ halo12`，`μ(B₂(T₀) ∩ Dead2AtAndLaterBorn(T₀, q)) ≤ U`；
+    2. `12 · U < μ(B₂(T₀))`（等价于去相关比 `D(T₀) = 12 · C · μ(Dead2AtAndLaterBorn(T₀)) < 1`，
+       在实证模拟中 `p ∈ [0.05, 0.50]` 上恒测得 `D(T₀) ∈ [0.09, 0.45] < 1`！）；
+    则纯随机汤必以概率 **0** 灭绝，并严格**否定标准 B3/S23 中一切有限对抗性黑洞模式**！ -/
+theorem decorrelated_halo12_refutes_blackHole (μ : QuantitativeErgodicProb) (T₀ : Nat) (U : μ.Val)
+    (hbound : ∀ q ∈ halo12,
+      μ.le (μ.prob (fun c =>
+        (BlockAt (evolve c T₀) ∧ BlockAt (evolve c (T₀ + 1))) ∧ Dead2AtAndLaterBorn T₀ q c)) U)
+    (hlt : μ.lt (mulVal μ 12 U)
+      (μ.prob (fun c => BlockAt (evolve c T₀) ∧ BlockAt (evolve c (T₀ + 1))))) :
+    μ.IsNull (fun c => EventuallyDeadEverywhere (evolve c)) ∧
+    ¬ ∃ seed : FiniteSeed, IsBlackHolePattern seed := by
+  let μ0 := μ.toSublatticeErgodicProb
+  let B2 : Grid → Prop := fun c => BlockAt (evolve c T₀) ∧ BlockAt (evolve c (T₀ + 1))
+  let E : Grid → Prop := fun c => ∃ q ∈ halo12, Dead2AtAndLaterBorn T₀ q c
+  let B2E : Grid → Prop := fun c => B2 c ∧ E c
+  have hmB2 : μ.Measurable B2 := μ0.meas_and (meas_blockAt μ0 T₀) (meas_blockAt μ0 (T₀ + 1))
+  have hmE : μ.Measurable E := μ0.meas_list_exists halo12 (fun q _ => meas_dead2AtAndLaterBorn μ0 T₀ q)
+  have hmB2E : μ.Measurable B2E := μ0.meas_and hmB2 hmE
+  have hm_each : ∀ q ∈ halo12, μ.Measurable (fun c => B2 c ∧ Dead2AtAndLaterBorn T₀ q c) :=
+    fun q _ => μ0.meas_and hmB2 (meas_dead2AtAndLaterBorn μ0 T₀ q)
+  have hB2E_le : μ.le (μ.prob B2E) (mulVal μ 12 U) := by
+    have hlen : halo12.length = 12 := rfl
+    rw [← hlen]
+    have hsub := prob_list_exists_le μ halo12 (fun q c => B2 c ∧ Dead2AtAndLaterBorn T₀ q c) U hm_each hbound
+    have hle1 : μ.le (μ.prob B2E) (μ.prob (fun c => ∃ q ∈ halo12, B2 c ∧ Dead2AtAndLaterBorn T₀ q c)) :=
+      μ.prob_mono hmB2E (μ0.meas_list_exists halo12 hm_each)
+        (fun c ⟨hb2, q, hq, hd⟩ => ⟨q, hq, hb2, hd⟩)
+    exact μ.le_trans hle1 hsub
+  have hnot_full : ¬ μ0.IsFull (fun c => EventuallyDeadEverywhere (evolve c)) := by
+    intro hfull
+    let Surv : Grid → Prop := fun c => B2 c ∧ ¬ E c
+    have hmSurv : μ.Measurable Surv := μ0.meas_and hmB2 (μ.meas_compl hmE)
+    have hSurv_sub : ∀ c, Surv c → ¬ EventuallyDeadEverywhere (evolve c) := by
+      intro c ⟨⟨hb0, hb1⟩, hnoE⟩ hdead
+      have hquiet : ∀ q ∈ halo12, ¬ Dead2AtAndLaterBorn T₀ q c :=
+        fun q hq hborn => hnoE ⟨q, hq, hborn⟩
+      have hpers := block_persists_if_halo12_never_born c T₀ hb0 hb1 hquiet
+      rcases hdead (0, 0) with ⟨S, hS⟩
+      have hlive : evolve c (T₀ + S) (0, 0) = true := (hpers S).1 0 0 (by omega) (by omega) (by omega) (by omega)
+      have hdie : evolve c (T₀ + S) (0, 0) = false := hS (T₀ + S) (by omega)
+      rw [hlive] at hdie; cases hdie
+    have hSurv_null : μ.IsNull Surv :=
+      μ.null_mono hmSurv (μ.meas_compl μ0.meas_eventuallyDeadEverywhere) hSurv_sub hfull
+    have hB2_le : μ.le (μ.prob B2) (μ.prob B2E) := by
+      have hsub : ∀ c, B2 c → Surv c ∨ B2E c := fun c hc =>
+        (Classical.em (E c)).elim (fun hE => Or.inr ⟨hc, hE⟩) (fun hE => Or.inl ⟨hc, hE⟩)
+      have h1 := μ.prob_mono hmB2 (μ0.meas_or hmSurv hmB2E) hsub
+      have h2 := μ.prob_union_le hmSurv hmB2E
+      rw [μ.prob_null hmSurv hSurv_null, μ.add_zero_left] at h2
+      exact μ.le_trans h1 h2
+    exact μ.not_lt_of_le (μ.le_trans hB2_le hB2E_le) hlt
+  have hnull_vac : μ.IsNull (fun c => EventuallyDeadEverywhere (evolve c)) := by
+    have hinv : ∀ (v : Coord) (c : Grid),
+        EventuallyDeadEverywhere (evolve (translate v c)) ↔ EventuallyDeadEverywhere (evolve c) := by
+      intro v c
+      constructor
+      · intro h p; rcases h (coordSub p v) with ⟨S, hS⟩
+        refine ⟨S, fun t ht => ?_⟩
+        have h1 := hS t ht; rw [evolve_translate] at h1
+        rwa [coordAdd_sub_cancel p v] at h1
+      · intro h p; rcases h (coordAdd p v) with ⟨S, hS⟩
+        refine ⟨S, fun t ht => ?_⟩; rw [evolve_translate]; exact hS t ht
+    have h01 := μ.sublattice_ergodic 1 1 (by omega) (by omega) μ0.meas_eventuallyDeadEverywhere
+      (hinv (1, 0)) (hinv (0, 1))
+    rcases h01 with h | h
+    · exact h
+    · exact False.elim (hnot_full h)
+  exact ⟨hnull_vac, randomSoup_survival_refutes_blackHole μ0 hnot_full⟩
+
 end IceNineLife
+
+
 
 

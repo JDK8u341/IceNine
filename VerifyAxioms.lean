@@ -1,7 +1,7 @@
 /-
   VerifyAxioms.lean
 
-  内核公理审计脚本：逐一打印 IceNineLife 库中全部 115 个核心定理所依赖的底层公理。
+  内核公理审计脚本：逐一打印 IceNineLife 库中全部 30 个主模块、240 条核心定理所依赖的底层公理。
   运行方式：`lake env lean VerifyAxioms.lean`
 -/
 
@@ -115,7 +115,7 @@ open IceNineLife
 #print axioms step_finiteSandwich110_all_false
 #print axioms exists_height1_finiteSupport_oneStep_annihilator
 
--- 9. 自修复晶体 1 步 1-比特精确二分分类与任意 n×m Pitch-4 方块阵列有限支撑滑翔机湮灭（首个任意大二维族）
+-- 9. 自修复晶体 1 步 1-比特精确二分分类与任意 n×m Pitch-4 方块阵列有限支撑滑翔机湮灭
 #print axioms no_1step_1bit_selfHealing_any_grid
 #print axioms no_nonempty_1step_1bit_selfHealing_stillLife
 #print axioms no_nonempty_1step_1bit_selfHealing_periodic
@@ -135,7 +135,7 @@ open IceNineLife
 #print axioms no_pitch4_rect_array_deadCore
 #print axioms no_pitch4_rect_array_blackHole
 
--- 10. 随机汤遍历理论（真空 0-1 律、单晶/多晶周期晶体零概率与遍历对偶三角）
+-- 10. 随机汤遍历理论（真空 0-1 律、多晶零概率、遍历对偶三角与环20/光环12去相关反黑洞判据）
 #print axioms randomSoup_vacuum_zero_one_law
 #print axioms no_randomSoup_periodic_iceNine
 #print axioms no_randomSoup_periodic_stillLife_iceNine
@@ -145,3 +145,148 @@ open IceNineLife
 #print axioms superstable_implies_randomSoup_zero_extinction
 #print axioms randomSoup_survival_refutes_blackHole
 #print axioms randomSoup_extinction_refutes_superstable
+#print axioms ring20_length
+#print axioms block_disturbance_forces_outer_activity
+#print axioms block_persists_if_outer_ring_p2
+#print axioms summable_activity_refutes_blackHole
+#print axioms limsup_density_pos_refutes_blackHole
+#print axioms block_persists_if_halo12_never_born
+#print axioms dead2_laterBorn_refutes_blackHole
+#print axioms joint_halo12_hit_lt_block_refutes_blackHole
+#print axioms decorrelated_halo12_refutes_blackHole
+
+-- 11. 15×15 Pitch-3 双滑翔机 88 步全灭、稀疏灰烬云全灭、小聚类/空洞刚性与任意 n×m Pitch-3 通用有限支撑全灭
+#print axioms pitch3_15x15_finiteSupport_annihilable
+#print axioms pitch3_15x15_reignitable_at
+#print axioms no_pitch3_15x15_superstable
+#print axioms no_pitch3_15x15_deadCore
+#print axioms no_pitch3_15x15_blackHole
+#print axioms sparseDiagSorted_glider_annihilation
+#print axioms any_sparse_block_cloud_finiteSupport_annihilable
+#print axioms any_sparse_block_cloud_reignitable_at
+#print axioms no_sparse_block_cloud_superstable
+#print axioms no_sparse_block_cloud_deadCore
+#print axioms no_sparse_block_cloud_blackHole
+#print axioms pop_le2_step_empty
+#print axioms pop_le4_bounded_and_eventually_p2
+#print axioms min_holes_in_all_ones_step1
+#print axioms min_holes_in_all_ones_step2
+#print axioms holes7_blinker_forever
+#print axioms pitch3RectGrid_stillLife
+#print axioms pitch3RectGrid_evolve
+#print axioms pitch3_even_rect_finiteSupport_annihilable
+#print axioms pitch3_rect_array_finiteSupport_annihilable
+#print axioms pitch3_even_rect_reignitable_at
+#print axioms no_pitch3_even_rect_superstable
+#print axioms no_pitch3_even_rect_deadCore
+#print axioms no_pitch3_even_rect_blackHole
+#print axioms pitch3_rect_array_reignitable_at
+#print axioms no_pitch3_rect_array_superstable
+#print axioms no_pitch3_rect_array_deadCore
+#print axioms no_pitch3_rect_array_blackHole
+
+-- 12. 无周期假设全局 2 步 1-比特自修复普遍不可能定理（纯内核决策树）与 T=3 锐利见证
+#print axioms no_2step_1bit_selfHealing_any_grid
+#print axioms no_nonempty_2step_1bit_selfHealing_stillLife
+#print axioms no_nonempty_2step_1bit_selfHealing_periodic
+#print axioms t3_49flip_origin_witness_exists
+
+-- 13. Elkies 静物最大密度 1/2、锐利 1 步脆弱度 φ₁(S) ≥ ρ(S)、Fubini 灵敏度恒等式与 VVB 半平面唯一延拓刚性
+#print axioms stillLife_valid3x3
+#print axioms stillLife_density_le_half_box
+#print axioms stillLife_no_density_gt_half
+#print axioms stillLife_fragile1_ge_live_box
+#print axioms stillLife_finite_fragile1_ge_live
+#print axioms hzGrid_stillLife
+#print axioms hzGrid_sharp_fragile1
+#print axioms hbrickGrid_stillLife
+#print axioms hbrickGrid_sharp_fragile1
+#print axioms stillLife_sens1_exact
+#print axioms stillLife_fubini_sensitivity_box
+#print axioms stillLife_finite_fubini_sensitivity
+#print axioms vvb_two_columns_force_plane
+#print axioms vvb_halfplane_unique_continuation
+
+-- 14. 纯内核 SWAR 2D 二值/三值位板演化引擎
+#print axioms swarStepRaw_testBit_local
+#print axioms swarStepSafe_sound
+#print axioms swarRunSafe_zero_sound
+#print axioms mkFullMask_testBit
+#print axioms swarTriStep_sound
+#print axioms swarTriStepPacked_sound
+
+-- 15. 有限构型角点自修复（静物 T≤5、周期2 T≤4）、一维条带 T=3、7×7 1步屏蔽不可能、偶对称 D₄ T=3 及双格 T=3 见证
+#print axioms halfplane_1step_immune_Tstep_live_stripe
+#print axioms no_7x7_to_5x5_T1_any_exterior
+#print axioms no_corner_1step_heal_if_survives
+#print axioms no_3step_1bit_selfHealing_1D_stripe
+#print axioms no_corner_stillLife_heal_le5
+#print axioms no_nonempty_finite_stillLife_heal_le5
+#print axioms no_corner_p2_heal_le4
+#print axioms no_nonempty_finite_p2_bothPhase_heal_le4
+#print axioms no_persistent_corner_pair_heal_2
+#print axioms no_3step_evenD4_R2_selfHealing
+#print axioms evenD4_live_g3_nontrivial
+#print axioms t3_2cell_global_witness_exists
+
+-- 16. 奇对称 D₄ 中心永死、p→1 全活背景空洞聚类刚性（|H| ≤ 9 全分类与 |H| = 10 逃逸滑翔机锐利阈值）
+#print axioms odd_D4_dead_center_forever
+#print axioms odd_D4_initial_live_nontrivial
+#print axioms holes_le7_eventually_p2_and_no_stillLife
+#print axioms holes_le8_step_pop_le4
+#print axioms holes_le8_bounded_and_eventually_p2
+#print axioms holes_le9_bounded_and_eventually_p2
+#print axioms step_holes10Grid_eq_glider0
+#print axioms holes10_glider_unbounded
+
+-- 17. 45° 对角半平面 T=1 无条件剥离、全族对角宽≤3 真有限支撑通用湮灭与正交半平面 T=1 不可能分离
+#print axioms universal_diagHalfPlane_T1_peel_shifted
+#print axioms universal_diagHalfPlane_T1_peel
+#print axioms diag1_finite_evaporates
+#print axioms universal_diagMinus3_finiteSupport_annihilable
+#print axioms universal_diagPlus3_finiteSupport_annihilable
+#print axioms diagMinus3_reignitable
+#print axioms diagPlus3_reignitable
+#print axioms no_diagMinus3_superstable_pattern
+#print axioms no_diagPlus3_superstable_pattern
+#print axioms no_diagMinus3_deadCore
+#print axioms no_diagPlus3_deadCore
+#print axioms no_diagMinus3_blackHole_via_annihilation
+#print axioms no_diagPlus3_blackHole_via_annihilation
+#print axioms no_orth_halfplane_T1_peeler
+
+-- 18. 无周期假设全局周期 2 振荡器密度上界 ρ_avg ≤ 16/31 与锐利 1 步脆弱度下界 φ₁^(p2) ≥ ρ_avg
+#print axioms p2_density_le_16_31_box
+#print axioms p2_no_avg_density_gt_16_31
+#print axioms p2_fragile1_ge_avg_live_box
+#print axioms p2_finite_fragile1_ge_avg_live
+
+-- 19. 多晶晶界缺陷能量 10·ρ + ρ_GB ≤ 5（Pitch-3 锐利取等）与无周期假设静物锐利 2 步脆弱度 φ₂(S) ≥ ρ(S)
+#print axioms stillLife_defect_energy_3x3_box
+#print axioms stillLife_defect_energy_no_density_gt
+#print axioms pitch3BlocksGrid_stillLife
+#print axioms pitch3BlocksGrid_sharp_defect_energy
+#print axioms stillLife_fragile2_ge_live_box
+#print axioms stillLife_finite_fragile2_ge_live
+#print axioms hzGrid_sharp_fragile2
+#print axioms hbrickGrid_sharp_fragile2
+
+-- 20. 通用纯内核零-Tseitin LRAT（纯 RUP）形式化验证引擎
+#print axioms lratLetS_eq
+#print axioms trieGet_leaf
+#print axioms trieGet_set_mem
+#print axioms trieGet_erase_some
+#print axioms evalLit_pos
+#print axioms evalLit_neg
+#print axioms evalLit_xor_one
+#print axioms maskSound_zero
+#print axioms maskSound_set
+#print axioms addFalses_sound
+#print axioms unitScan_sound
+#print axioms rupHints_sound
+#print axioms eraseListU16_satDB
+#print axioms runPackedLRAT_sound
+#print axioms buildB3S23Clause_sound
+#print axioms lookupCellLit_sound
+#print axioms loadCoreClauses_sound
+#print axioms verifyZeroTseitinLRAT_sound

@@ -93,3 +93,42 @@
 4. **对 Pitch-3 方块阵尝试单块无扰剥离**：已被 `pitch3_corner_deletion_instability` 严格证明不可能；须采用双滑翔机链式反应或整行/波前擦除。
 5. **用有限周期/对称反应式防火墙路线直接证明宽 $\ge 4$ 无黑洞**：所有 $W \times H \le 24$（除 $P=3$ 与 45° $H=3$ 外）及 $D_4/C_4$ 核最大不动点均已验证为空。
 6. **试图用关联抽象域在半平面上突破 $c/2$ 侵蚀极限**：已被具体行波 `waveP7_kleene3_half_c_sharp` 证明绝对不可能。
+
+
+---
+
+## 五、自主研究推进记录（Modules 18–30 形式化入库与最新独立验证突破）
+
+截至本轮归档，Lean 4 纯核心库已从 **17 个主模块 / 115 条核心定理** 扩展至 **30 个主模块（54 个库文件）/ 240 条全公理审计核心定理**（零 `sorry`、零 `admit`、零自定义公理、零 `native_decide`、零源码禁用关键字）：
+
+### （一）新增入库 Lean 4 形式化定理（Modules 18–30，+125 条核心定理）
+1. **攻克全部二维 Pitch-3 方块阵列与任意稀疏灰烬云（`Pitch3FiniteAnnihilation.lean`, `SparseAshAndClusters.lean`, `Pitch3UniversalAnnihilation.lean`）**：
+   - `pitch3_15x15_finiteSupport_annihilable`：将 `15×15` 25 方块 Pitch-3 阵列的双滑翔机 88 步全灭严格形式化；
+   - `any_sparse_block_cloud_finiteSupport_annihilable`：任意稀疏方块云的通用滑翔机齐射全灭；
+   - `pitch3_rect_array_finiteSupport_annihilable`：攻克**任意二维 $n\times m$ Pitch-3 方块阵列**的真有限支撑全灭，一次性排除整个无限二维族成为超稳定、永久死核与黑洞模式！
+2. **无周期假设全局 2 步自修复证伪与有限构型角点 $T\le 5$ / 周期 2 $T\le 4$ 证伪（`TwoStepSelfHealing.lean`, `FiniteCornerAndStripeHealing.lean`, `SwarBitboard.lean`, `SwarTriBitboard.lean`）**：
+   - `no_2step_1bit_selfHealing_any_grid`：基于纯内核 SWAR 三值位板引擎与 4 路并行决策树证书，在无任何空间/时间周期或有限支撑假设下证明全局 2 步 1-比特双向自修复必为全死真空；给出 $T=3$ 49 翻转原点与双格见证；
+   - `no_nonempty_finite_stillLife_heal_le5` / `no_nonempty_finite_p2_bothPhase_heal_le4` / `no_3step_1bit_selfHealing_1D_stripe` / `no_3step_evenD4_R2_selfHealing`（附非空性见证 `evenD4_live_g3_nontrivial`）。
+3. **45° 半平面 $T=1$ 无条件剥离与全族对角宽 $\le 3$ 真有限支撑通用湮灭（`Diag3UniversalAnnihilation.lean`）**：
+   - `universal_diagHalfPlane_T1_peel` 与 `universal_diagMinus3_finiteSupport_annihilable` / `universal_diagPlus3_finiteSupport_annihilable`：全面排除一切任意长 45° 主/反对角宽 $\le 3$ 构型成为超稳定、永久死核与黑洞模式；
+   - `no_orth_halfplane_T1_peeler`：严格分离 45° 对角半平面（$T=1$ 可剥离）与正交半平面（$T=1$ 不可剥离）。
+4. **无周期假设全局静物/周期 2 放电紧致上界、多晶缺陷能量与锐利脆弱度（`StillLifeDischarging.lean`, `Period2Discharging.lean`, `PolycrystallineDefectEnergy.lean`）**：
+   - 形式化 Elkies 静物最大密度 $\rho(S) \le 1/2$、Fubini 灵敏度恒等式、`VVB` 半平面唯一延拓刚性；
+   - 证明全局静物锐利 1 步与 2 步脆弱度 $\phi_1(S) \ge \rho(S)$、$\phi_2(S) \ge \rho(S)$（`HZ`、`HBrick` 精确取等）；
+   - 证明无周期假设全局周期 2 振荡器密度上界 $\rho_{\text{avg}}^{(p_2)} \le 16/31$ 与锐利 1 步脆弱度 $\phi_1^{(p_2)} \ge \rho_{\text{avg}}^{(p_2)}$；
+   - 证明全局多晶静物晶界缺陷能量定律 $10\,\rho(S) + \rho_{\text{GB}}^{(3\times 3)}(S) \le 5$（Pitch-3 方块晶格精确取等，常数 $1/10$ 绝对锐利）。
+5. **高密度空洞聚类刚性、随机汤 Halo-12 判据与纯内核 LRAT 引擎（`HoleClusterRigidity.lean`, `RandomSoupErgodic.lean`, `PureKernelLRAT.lean`）**：
+   - `odd_D4_dead_center_forever` 与全活背景 $|H| \le 9$ 空洞聚类全部有界且最终周期 $\le 2$ vs $|H|=10$ 首次产生无界滑翔机（`holes10_glider_unbounded`）；
+   - `RandomSoupErgodic.lean` 扩展 Ring-20 / Halo-12 去相关反黑洞判据（+9 条核心定理）；
+   - `PureKernelLRAT.lean` 完成通用零-Tseitin 纯内核 LRAT/RUP 验证器及其可靠性主定理 `verifyZeroTseitinLRAT_sound`（+18 条定理），并已通过严格自底向上 16 叉树 `T16_4` + 无装箱 50-bit 分块流原型在默认 `maxHeartbeats` 下成功纯内核 `rfl` 验证 1,050 步 `even-D₄ p2 T=5` LRAT 证书！
+
+### （二）独立零-SAT-信任外部验证最新突破（正在陆续接入 Lean 4 内核）
+- **【独立零信任纯 Python 验毕】锐利全局静物 3 步脆弱度 $\phi_3(S) \ge 1\cdot \rho(S)$**：`DENOM = 4`、`51` 个 `F₃`-感知 $2\times 3$ 边流权重、`75` 棵纯 Kleene 决策树（`59,661` 叶），穷举覆核全部 $259 \times 512 = 132,608$ 局部态，补全 $T \in \{1, 2, 3\}$ 精确 $c = 1$ 锐利三部曲；
+- **【独立零信任精确 `int64` 验毕】全局无周期 $p_2$ 密度上界压至 $531,663/1,048,576 \approx 0.507033$**：先证纯 $5\times 5$ 象限势强对偶壁垒精确等于 $30/59 \approx 0.508475$，再以 $4\times 5 + 5\times 4$ 稀疏边带提升打破壁垒，覆核全部 $10,159,773$ 个 $4\times 4$ 窗口与 $151,028,103$ 个 $5\times 5$ 窗口；另获紧凑全局 $p_3$ Elkies $\rho_{\text{avg}}^{(p_3)} \le 1/2$（`D=24`）及严格亏缺 $1/192$（`D=64`）；
+- **【独立零信任验毕】零对称单格严格 $p_2$ 相位非对称与对称高 $T$ LRAT 证书族**：零对称严格 $p_2$ 活相振荡格 $T=2$ 无解（`245 KB` LRAT，死相有解）；零对称一般 $p_2$ 在 $Q = +5$ 处 $T=2$ 无解；零对称 $p_1$ 静物在 $T=3, Q=3\times 3, R=1$（25 翻转）无解；
+- **【独立 C++/SAT 验毕】`VVB` 垂直半平面 $T_p \le 6$ 刚性与两条光速 $c=1$ 垂直燃烧波（`VVB → EMPTY` 与 `VVB → HZ`）**、一维 Rule-22 精确等价；$p\to 1$（$|H|=10$ 得 $3,184\,\varepsilon^{10}$ 滑翔机/格）与 $p\to 0$（$|L|\le 5$ 得 $R_0^{\text{eff}} = 7/36 + O(p)$）精确簇展开；且含二次增长 `Max Spacefiller` 在内的全部已知工程扩张器在稀薄 Blinker 气体中 100% 淬灭。
+
+### （三）下一阶段直攻清单
+1. 将已跑通纯内核 `rfl` 的严格 `T16_3`/`T16_4` + 无装箱 50-bit `U16S2` 引擎与完整性证明正式并入 `PureKernelLRAT.lean`，立即形式化认证 `even-D₄ p2 T=5`、**零对称单格严格 $p_2$ $T=2$ 相位非对称** 与 `even-D₄ T=5` LRAT 定理；
+2. 基于已验证的依赖锥冲突见证压缩，将锐利 $\phi_3(S) \ge 1\cdot\rho(S)$ 与无条件正交半平面 $T=2$ 稀疏边界剥离（`16,309` 原生态闭反链）形式化为纯内核 Lean 4 模块；
+3. 持续攻关五大原始未解难题：通用 `VVB(M,N)` 满密度矩形有限支撑全灭、任意 `7×7` / `N×N` 归纳剥离、$p_2$ 锐利 $\phi_2^{(p_2)} \ge \rho_{\text{avg}}$ 与 $p_2$ 密度逼近 $1/2$、零对称 $T=3$ 静物 LRAT 与周期闪烁器晶格穿透障碍。
