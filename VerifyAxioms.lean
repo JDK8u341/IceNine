@@ -347,3 +347,37 @@ open IceNineLife
 #print axioms quarterPlane_1step_vertEdge_realizable
 #print axioms quarterPlane_1step_horizEdge_realizable
 #print axioms any_sound_m2x2_quarterPlane_corner_speed_c_erosion
+
+-- 26. 全平面 Glider + Block 零逃逸滑翔机完备分类定理（μ_Block(G) = 0，全 D₄ 与平移）
+#print axioms validSwarMasks_mk
+#print axioms swarIterSafe_sound
+#print axioms step_union_of_Linf3
+#print axioms evolve_union_of_Linf3
+#print axioms gliderBlock_far_miss_all_time
+#print axioms gliderBlock_grazing_miss_all_time
+#print axioms gliderBlock_hit_all12_settle_zero_gliders
+#print axioms gliderBlock_universal_dichotomy
+
+-- 27. 全平面 LWSS + Block 零逃逸飞船完备分类定理（μ_Block(LWSS) = 0，全 D₄ 与平移）
+#print axioms lwss_evolve_4
+#print axioms lwssPhase_support
+#print axioms lwssBlock_miss_all_time
+#print axioms lwssBlock_hit_all80_settle_zero_ships
+#print axioms lwssBlock_universal_dichotomy
+
+-- 28. 全平面 Glider + Blinker 精确亚临界分支比完备分类定理（μ_Blinker(G) = 7 / 12 < 1，全 96 几何与 D₄）
+#print axioms blinkerH_step
+#print axioms blinkerV_step
+#print axioms blinkerOri_evolve
+#print axioms glider5_flipDiag_eq_evolve2
+#print axioms gliderBlinker_flipDiag_duality
+#print axioms swarIterSafeMaskBin_sound
+#print axioms swarIterSafeMaskBin_no_forbid
+#print axioms encodesBox_peel
+#print axioms gliderBlinker_far_miss_all_time
+#print axioms gliderBlinker_grazing_miss_all_time
+#print axioms canonical_hit_classified
+#print axioms canonical_hit_annihilates
+#print axioms gliderBlinker_hit_all96_classified
+#print axioms gliderBlinker_exact_ratio_7_12
+#print axioms gliderBlinker_universal_dichotomy

@@ -65,33 +65,37 @@
 
 ---
 
-## 五、全平面低/高密度簇展开刚性、随机汤遍历理论与纯内核 LRAT16 验证引擎（Modules 17, 23–24, 26, 30–32, 35）
+## 五、全平面低/高密度簇展开、飞船-灰烬精确分支比、随机汤遍历理论与纯内核 LRAT16 引擎（Modules 17, 23–24, 26, 30–32, 35, 37–39）
 
-1. **低密度 $p \to 0$ 全平面 $|L| \le 4$ 集群精确灰烬分类（[SmallPClusterExpansion.lean](../IceNineLife/SmallPClusterExpansion.lean)）**：
+1. **全平面 `Glider + Block` 与 `LWSS + Block` 零逃逸飞船完备分类（[GliderBlockZeroOutput.lean](../IceNineLife/GliderBlockZeroOutput.lean), [LwssBlockZeroOutput.lean](../IceNineLife/LwssBlockZeroOutput.lean)）**：
+   - 对全平面 $\mathbb{Z}^2$ 任意 $D_4$ 方向、任意平移位置，证明 `Glider + Block` 全部 12 条撞击轨道（`gliderBlock_hit_all12_settle_zero_gliders`, `gliderBlock_universal_dichotomy`，$\mu_{\text{Block}}(G) = 0$）与 `LWSS + Block` 全部 80 种撞击几何（`lwssBlock_hit_all80_settle_zero_ships`, `lwssBlock_universal_dichotomy`，$\mu_{\text{Block}}(\text{LWSS}) = 0$）均在有限步内定型为有界周期-2 灰烬，零逃逸飞船。
+2. **全平面 `Glider + Blinker` 精确亚临界 Galton-Watson 分支比主定理（[GliderBlinkerExactRatio.lean](../IceNineLife/GliderBlinkerExactRatio.lean)）**：
+   - 建立二分燃料掩码剥离引擎（`swarIterSafeMaskBin_sound`, `encodesBox_peel`）与对角滑移反射对偶（`gliderBlinker_flipDiag_duality`），严密完备分类全部 96 种撞击几何（10 条水平标准轨道输出 0、`d = 3` 经 559 步剥离精确 2 只滑翔机、`d = 1` 经 2,608 步剥离精确 5 只彼此及与核心永久 $L_\infty \ge 3$ 分离的滑翔机），证明精确分支比 **`μ_Blinker(G) = 56/96 = 7/12 < 1`**（`gliderBlinker_exact_ratio_7_12`, `gliderBlinker_universal_dichotomy`）！
+3. **低密度 $p \to 0$ 全平面 $|L| \le 4$ 集群精确灰烬分类（[SmallPClusterExpansion.lean](../IceNineLife/SmallPClusterExpansion.lean)）**：
    - 在全平面 $\mathbb{Z}^2$（零包围盒、零连通性、零对称性假设）下，证明 $|L| \le 2$ 在 1 步全灭（`atMost2_dies_step1`）、全部 $|L| \le 4$ 构型至迟在统一时刻 $T = 11$ 锁相为周期 $\le 2$（`every_atMost4_period2_ge11`）且灰烬精确分类为 10 种已知形态（`every_atMost4_exact_ash_classification`）；而 $|L| = 5$ 滑翔机首次实现无界逃逸（`glider5_escapes_sharp`，精确锐利阈值！）。
-2. **高密度 $p\to 1$ 空洞聚类刚性与奇对称 $D_4$ 中心永死（[HoleClusterRigidity.lean](../IceNineLife/HoleClusterRigidity.lean)）**：
+4. **高密度 $p\to 1$ 空洞聚类刚性与奇对称 $D_4$ 中心永死（[HoleClusterRigidity.lean](../IceNineLife/HoleClusterRigidity.lean)）**：
    - 奇对称 $D_4$ 中心永死；全活背景中全部 $|H| \le 9$ 空洞聚类终生有界且最终周期 $\le 2$，而 $|H| = 10$ 首次生成无界逃逸滑翔机（`holes10_glider_unbounded`）。
-3. **随机汤遍历理论与去相关反黑洞判据（[RandomSoupErgodic.lean](../IceNineLife/RandomSoupErgodic.lean)）**：
+5. **随机汤遍历理论与去相关反黑洞判据（[RandomSoupErgodic.lean](../IceNineLife/RandomSoupErgodic.lean)）**：
    - Borel 可测性基石、真空 0-1 律、单晶及零密度晶界多晶周期晶体零概率、遍历对偶三角，以及 Ring-20 / Halo-12 局部活度与去相关反黑洞判据。
-4. **纯内核 SWAR 位板与零-Tseitin 16 叉树 LRAT16 引擎（[SwarBitboard.lean](../IceNineLife/SwarBitboard.lean), [SwarTriBitboard.lean](../IceNineLife/SwarTriBitboard.lean), [PureKernelLRAT.lean](../IceNineLife/PureKernelLRAT.lean), [PureKernelLRAT16.lean](../IceNineLife/PureKernelLRAT16.lean), [PureKernelLRAT16Bounded.lean](../IceNineLife/PureKernelLRAT16Bounded.lean)）**：
+6. **纯内核 SWAR 位板与零-Tseitin 16 叉树 LRAT16 引擎（[SwarBitboard.lean](../IceNineLife/SwarBitboard.lean), [SwarTriBitboard.lean](../IceNineLife/SwarTriBitboard.lean), [PureKernelLRAT.lean](../IceNineLife/PureKernelLRAT.lean), [PureKernelLRAT16.lean](../IceNineLife/PureKernelLRAT16.lean), [PureKernelLRAT16Bounded.lean](../IceNineLife/PureKernelLRAT16Bounded.lean)）**：
    - 通用零-Tseitin 纯内核 LRAT/RUP 引擎升级为严格自底向上 16 叉树 `T16_4` + 无装箱 50-bit `U16S2` 分块流 + 界盒验证接口 `verifyZeroTseitinLRAT16_sound_box`，直接支撑全部非周期与高 $T$ 对称 LRAT16 证书在纯内核 `rfl` 下高效验证。
 
 ---
 
 ## 六、尚未解决的五大开放目标与精准数学障碍
 
-1. **一般任意尺寸黑洞模式（$B$）与超稳定构型（$S$）存在性**：已全面攻克四轴宽 $\le 2$、45° 宽 $\le 3$、任意 $n\times m$ Pitch-3/Pitch-4 方块阵与任意稀疏方块云，并在独立验证中攻克 `VVB(M,40)`、`VVB(26,N)`、`15×15` 高密度阵列及 `H64v6` 的 4 条完整 `2^{36}` 接缝，但一般任意尺寸 `N×N` 的无条件通用有限支撑全灭或反例仍待最终闭合。
-2. **随机汤真空 0-1 律的具体取值**：Lean 4 已完成全平面 $p \to 0$（$|L| \le 4$ vs $|L| = 5$）与 $p \to 1$（$|H| \le 9$ vs $|H| = 10$）首阶锐利阈值分类，独立精确计算完成 10 种灰烬反应代数、`p30` Gosper 流 `2/3` 定理与 `280/280` 无限平面 Switch Engine 指数淬灭，但严格排除任意大尺度未知自持扩张器在稀疏灰烬中实现 $R_0 > 1$ 的全局概率引理仍未建立。
-3. **正密度 Voronoi 多晶泡沫与 $T_{\text{heal}} \ge 3$ 步自修复晶体**：已完成 $T \in \{1,2\}$ 全局及逐点无周期自修复证伪（Lean 4）、$T \in \{1,2,3,4\}$ 静物锐利脆弱度 $\phi_T(S) \ge \rho(S)$（$T=1,2$ Lean 4；$T=3,4$ 独立零信任验毕）与 $T = 5, 6$ 对称周期-2 自愈证伪（Lean 4），但一般无周期 $T \ge 3$ 双向全局自修复及正密度 Voronoi 多晶泡沫仍待突破。
+1. **一般任意尺寸黑洞模式（$B$）与超稳定构型（$S$）存在性**：已全面攻克四轴宽 $\le 2$、45° 宽 $\le 3$、任意 $n\times m$ Pitch-3/Pitch-4 方块阵与任意稀疏方块云，并在独立验证中攻克 `VVB(M,80)`、`VVB(26,N)`、`15×15` 高密度阵列及 `H64v6` 的 4 条完整 `2^{36}` 接缝，但一般任意尺寸 `N×N` 的无条件通用有限支撑全灭或反例仍待最终闭合。
+2. **随机汤真空 0-1 律的具体取值**：Lean 4 已完成全平面 $p \to 0$（$|L| \le 4$ vs $|L| = 5$）、$p \to 1$（$|H| \le 9$ vs $|H| = 10$）首阶锐利阈值分类，以及核心首阶灰烬全平面精确分支比 $\mu_{\text{Block}}(G) = 0$、$\mu_{\text{Block}}(\text{LWSS}) = 0$、$\mu_{\text{Blinker}}(G) = 7/12 < 1$（组合首阶 $7/36 < 1$）；独立精确计算完成 9-灰烬多飞船代数、`1024×1024` 可和衰减与 Gosper/Switch Engine 淬灭，但严格排除任意大尺度未知自持扩张器在稀疏灰烬中实现 $R_0 > 1$ 的全局概率引理仍未建立。
+3. **正密度 Voronoi 多晶泡沫与 $T_{\text{heal}} \ge 3$ 步自修复晶体**：已完成 $T \in \{1,2\}$ 全局及逐点无周期自修复证伪（Lean 4）、$T \in \{1,2,3,4\}$ 静物锐利脆弱度 $\phi_T(S) \ge \rho(S)$（$T=1,2$ Lean 4；$T=3,4$ 与锐利 $\phi_2^{(p_2)} \ge \rho_{\text{avg}}$ 独立零信任验毕）、零对称全局 `p1 T = 4`（16/16 LRAT）与 `p3 T = 3`（46/46 UNSAT）独立证伪，但一般无周期 $T \ge 3$ 双向全局自修复及正密度 Voronoi 多晶泡沫仍待突破。
 
 ---
 
 ## 七、公理与可信计算基审计
 
-运行 [VerifyAxioms.lean](../VerifyAxioms.lean) 可由 Lean 4 内核逐一核验全部 **287 条核心定理** 的底层公理依赖：
+运行 [VerifyAxioms.lean](../VerifyAxioms.lean) 可由 Lean 4 内核逐一核验全部 **315 条核心定理** 的底层公理依赖：
 
 ```bash
 lake env lean VerifyAxioms.lean
 ```
 
-全部 287 条定理仅依赖 Lean 4 内核的三条标准公理（或其子集）：`propext`、`Classical.choice`、`Quot.sound`；零 `sorryAx`、零自定义公理、零反射求值公理（`Lean.ofReduceBool`）、零源码禁用关键字。
+全部 315 条定理仅依赖 Lean 4 内核的三条标准公理（或其子集）：`propext`、`Classical.choice`、`Quot.sound`；零 `sorryAx`、零自定义公理、零反射求值公理（`Lean.ofReduceBool`）、零源码禁用关键字。

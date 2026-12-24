@@ -2,16 +2,16 @@
 
 本项目使用 **Lean 4**（`v4.37.1`，纯核心库、零外部依赖）对标准康威生命游戏（Conway's Game of Life，规则 `B3/S23`，定义在无限二维格点 $\mathbb{Z}^2$ 上）中的五大核心难题——**IceNine 存在性**、**Dave Greene 式多晶晶界与自修复晶体**、**对抗性黑洞模式（Black Hole Pattern）**、**超稳定构型（Superstable Pattern）** 与 **随机汤（Random-Soup）遍历理论**——开展持续原创数学研究与严格形式化证明。
 
-- **零 `sorry`**：全部 **36 个主模块（68 个库文件）、287 条核心定理** 均由 Lean 4 内核完整验证通过；
-- **零自定义公理 / 零 `native_decide`**：全部 287 条核心定理均经 [VerifyAxioms.lean](VerifyAxioms.lean) 内核公理审计，仅依赖 Lean 4 标准基础公理（`[propext, Classical.choice, Quot.sound]` 及其子集），零 `Lean.ofReduceBool`、零 `trustCompiler`；
-- **零 Mathlib 依赖**：纯 Lean 4 核心库构建（含自研纯内核 SWAR 2D 二值/三值位板引擎、严格 `strictNat` 256 路并行 SWAR 引擎与零-Tseitin 纯内核 16 叉树 LRAT16 验证器），GitHub Actions 自动全量编译与公理审计可复现；
+- **零 `sorry`**：全部 **39 个主模块（71 个库文件）、315 条核心定理** 均由 Lean 4 内核完整验证通过；
+- **零自定义公理 / 零 `native_decide`**：全部 315 条核心定理均经 [VerifyAxioms.lean](VerifyAxioms.lean) 内核公理审计，仅依赖 Lean 4 标准基础公理（`[propext, Classical.choice, Quot.sound]` 及其子集），零 `Lean.ofReduceBool`、零 `trustCompiler`；
+- **零 Mathlib 依赖**：纯 Lean 4 核心库构建（含自研纯内核 SWAR 2D 二值/三值位板引擎、二分燃料 `swarIterSafeMaskBin` 飞船剥离验证引擎、严格 `strictNat` 256 路并行 SWAR 引擎与零-Tseitin 纯内核 16 叉树 LRAT16 验证器），GitHub Actions 自动全量编译与公理审计可复现；
 - **严格区分证据层级**：文档明确区分【Lean 4 内核形式化证明】、【独立零-SAT-信任程序验证】、【SAT/穷举计算实验】与【尚未解决的开放问题】，绝不将单向蕴含包装为等价定理。
 
 ---
 
 ## 一、研究结论全景（严格区分“已证”与“未解”）
 
-### （A）已严格形式化证明的定理（Lean 4，36 主模块 / 68 文件 / 287 条核心定理，零 `sorry`）
+### （A）已严格形式化证明的定理（Lean 4，39 主模块 / 71 文件 / 315 条核心定理，零 `sorry`）
 
 1. **对抗性单晶 IceNine 不存在性与黑洞/超稳定互斥（`IceNine.lean`, `BlackHoleSuperstable.lean`）**
    - 即使允许随外部背景 $c$ 任意变化的空间平移 $v \in \mathbb{Z}^2$、$D_4$ 旋转/镜像与双向整数时间偏移 $\phi_2 - \phi_1 \in \mathbb{Z}$，**任何非消亡目标轨迹 $A$** 均不存在对抗性 IceNine；任何对抗性 IceNine 必退化为对抗性黑洞模式；
@@ -51,31 +51,36 @@
      - Elkies 全局静物最大密度 $\rho(S) \le 1/2$、精确 Fubini 灵敏度恒等式与 `VVB` 半平面唯一延拓刚性；
      - 全局静物锐利 1 步与 2 步脆弱度 $\phi_1(S) \ge \rho(S)$、$\phi_2(S) \ge \rho(S)$（`HZ`/`HBrick` 精确取等）；
      - 无周期假设全局周期 2 振荡器密度上界 $\rho_{\text{avg}}^{(p_2)} \le 16/31$ 与锐利 1 步脆弱度 $\phi_1^{(p_2)} \ge \rho_{\text{avg}}^{(p_2)}$。
-5. **低密度 $p\to 0$ 与高密度 $p\to 1$ 全平面精确簇分类、随机汤遍历理论与纯内核 LRAT16 引擎（`SmallPClusterExpansion.lean`, `HoleClusterRigidity.lean`, `RandomSoupErgodic.lean`, `SwarBitboard.lean`, `SwarTriBitboard.lean`, `PureKernelLRAT.lean`, `PureKernelLRAT16.lean`, `PureKernelLRAT16Bounded.lean`）**
+5. **低/高密度全平面精确簇分类、全平面飞船-灰烬碰撞精确亚临界分支比理论与随机汤遍历理论（`SmallPClusterExpansion.lean`, `HoleClusterRigidity.lean`, `GliderBlockZeroOutput.lean`, `LwssBlockZeroOutput.lean`, `GliderBlinkerExactRatio.lean`, `RandomSoupErgodic.lean`, `SwarBitboard.lean`, `SwarTriBitboard.lean`, `PureKernelLRAT.lean`, `PureKernelLRAT16.lean`, `PureKernelLRAT16Bounded.lean`）**
+   - **全平面 `Glider + Block` 零输出完备分类（`GliderBlockZeroOutput.lean`，$\mu_{\text{Block}}(G) = 0$）**：对任意 $D_4$ 方向、任意平移位置与全部 12 条撞击轨道，严格证明远距/擦边错失永久零相互作用，全部 12 条撞击轨道有限步内定型为有界周期-2 灰烬、输出精确 **0** 只逃逸滑翔机（`gliderBlock_hit_all12_settle_zero_gliders`, `gliderBlock_universal_dichotomy`）；
+   - **全平面 `LWSS + Block` 零输出完备分类（`LwssBlockZeroOutput.lean`，$\mu_{\text{Block}}(\text{LWSS}) = 0$）**：对任意 $D_4$ 方向、任意平移位置与全部 **80** 种撞击几何，严格证明撞击有限步内全部定型为有界周期-2 灰烬、输出精确 **0** 只逃逸飞船（`lwssBlock_hit_all80_settle_zero_ships`, `lwssBlock_universal_dichotomy`）；
+   - **全平面 `Glider + Blinker` 精确亚临界 Galton-Watson 分支比主定理（`GliderBlinkerExactRatio.lean`，$\mu_{\text{Blinker}}(G) = \mathbf{7/12 < 1}$）**：
+     - 证明对角滑移反射对偶（`gliderBlinker_flipDiag_duality`），将全平面 96 种撞击几何严密归约至 12 条标准水平轨道：10 条输出精确 0 只滑翔机（其中 `d ∈ {-2,-1,0}` 彻底清零为 `∅`）、`d = 3` 经 559 步剥离精确 2 只相互 $L_\infty \ge 3$ 永久分离滑翔机、`d = 1` 经 2,608 步与半平面掩码剥离精确 5 只相互 $L_\infty \ge 3$ 永久分离滑翔机；
+     - 严格证明全部 96 种撞击几何总输出为精确 `56` 只逃逸滑翔机，精确分支比 **`μ_Blinker(G) = 56/96 = 7/12 < 1`**（`gliderBlinker_exact_ratio_7_12`, `gliderBlinker_universal_dichotomy`），结合 `O(p³)` 稀薄随机汤首阶灰烬权重（`Block : Blinker = 4 : 2`）严格给出首阶滑翔机分支比 **`7/36 < 1`**！
    - **低密度 $p \to 0$ 全平面 $|L| \le 4$ 集群精确灰烬分类（`SmallPClusterExpansion.lean`）**：在全平面 $\mathbb{Z}^2$（零包围盒、零连通性、零对称假设）下严格证明：$|L| \le 2$ 在 1 步全灭（`atMost2_dies_step1`），全部 $|L| \le 4$ 构型至迟在统一时刻 $T = 11$ 锁相为周期 $\le 2$（`every_atMost4_period2_ge11`）且最终灰烬精确落入 10 种已知灰烬形态（`every_atMost4_exact_ash_classification`）；而 $|L| = 5$ 滑翔机首次实现无界逃逸（`glider5_escapes_sharp`，精确锐利阈值！）；
    - **高密度 $p\to 1$ 空洞聚类刚性（`HoleClusterRigidity.lean`）**：奇对称 $D_4$ 中心永死（`odd_D4_dead_center_forever`）；全活背景中全部 $|H| \le 9$ 空洞聚类终生有界且最终周期 $\le 2$，而 $|H| = 10$ 首次产生无界逃逸滑翔机（`holes10_glider_unbounded`，阈值绝对锐利！）；
    - **随机汤遍历理论升级（`RandomSoupErgodic.lean`）**：真空 0-1 律、单晶/多晶零密度晶界周期晶体零概率、遍历对偶三角，以及 Ring-20 / Halo-12 局部去相关反黑洞判据；
-   - **纯内核验证基础设施**：SWAR 2D 二值/三值位板引擎（`SwarBitboard.lean`, `SwarTriBitboard.lean`）、通用零-Tseitin 纯内核 LRAT 引擎（`PureKernelLRAT.lean`）与高速严格 16 叉树 LRAT16 界盒引擎（`PureKernelLRAT16.lean`, `PureKernelLRAT16Bounded.lean`，`verifyZeroTseitinLRAT16_sound_box`）。
+   - **纯内核验证基础设施**：SWAR 2D 二值/三值位板引擎（`SwarBitboard.lean`, `SwarTriBitboard.lean`）、二分燃料掩码剥离引擎（`swarIterSafeMaskBin_sound`, `encodesBox_peel`）、通用零-Tseitin 纯内核 LRAT 引擎（`PureKernelLRAT.lean`）与高速严格 16 叉树 LRAT16 界盒引擎（`PureKernelLRAT16.lean`, `PureKernelLRAT16Bounded.lean`，`verifyZeroTseitinLRAT16_sound_box`）。
 
 ### （B）独立计算与零-SAT-信任外部验证最新进展（非 Lean 内核依赖，持续形式化入库中）
 
-> **严格声明**：以下结果均由独立 C++ / Python / SAT 验证器在本地完成，**尚未全部导入 Lean 4 内核**，故严格列于本节，不计入 287 条 Lean 已证定理。
+> **严格声明**：以下结果均由独立 C++ / Python / SAT 验证器在本地完成，**尚未全部导入 Lean 4 内核**，故严格列于本节，不计入 315 条 Lean 已证定理。
 
-1. **锐利全局静物 3 步与 4 步脆弱度四连冠 $\phi_1, \phi_2, \phi_3, \phi_4(S) \ge 1 \cdot \rho(S)$（100% 独立零-SAT-信任验毕！）**：
-   - `T = 3`：`DENOM = 4`、`51` 个 `F₃`-感知 $2\times 3$ 边流权重、`75` 棵纯 Kleene 决策树（`59,661` 叶）；
-   - **`T = 4`（最新突破）**：`DENOM = 24`、`302` 个 `F₄`-感知 $2\times 3$ 边流权重、`236` 项 `K = 11` CaDiCaL UNSAT 义务，穷举验毕全部 $132,608$ 局部配置，补全 $T \in \{1, 2, 3, 4\}$ 精确 $c = 1$ 锐利四连冠！
-2. **全局无周期 $p_2$ 密度上界新纪录与 $p_2$ 2 步脆弱度跃升（100% 独立零-SAT-信任精确 `int64` 验毕！）**：
-   - 全局无周期 $p_2$ 密度上界由 $0.507033$ 进一步压至 **`67,937,817 / 134,217,728 ≈ 0.50617618`**（独立 `int64` 逐一验毕全部 **`221,881,719`** 个 $5\times 5$ $p_2$ 窗口）；
-   - 全局 $p_2$ 2 步脆弱度由 $11/14 \approx 0.7857$ 打破至 **`φ₂^(p₂)(G) ≥ 116,655 / 131,072 ≈ 0.890007 · ρ_avg(G)`**（严格 $> 8/9$，夹逼于 `[0.890007, 0.934567]`）；另获紧凑全局 $p_3$ Elkies $\rho_{\text{avg}}^{(p_3)} \le 1/2$（`D=24`）及严格亏缺 $1/192$（`D=64`）。
-3. **高阶自修复琼脂与奇偶重入发现（均已独立零信任验毕）**：
-   - **奇偶重入现象（`odd-D₄ p2 R = 1` 仅 6 翻转）**：`T = 6` UNSAT（已入 Lean）、**`T = 7` UNSAT + `340.3 KB` 零-Tseitin LRAT**、`T = 8` SAT、**`T = 9` 再次 UNSAT**；
-   - 非周期 `T = 3` 单格 8/8 轨道全部完结，并构造全局严格 $p_2$ `2×2` 斑块在 $T = 3, R = 3$（全平面 $\forall e \in \mathbb{Z}^2$ 64 翻转）的显式自愈见证；`even-D₄ p2 T = 10, R = 2` 显式见证（`25/25 R=2` 通过，`11/24 R=3` 失败）。
-4. **全空间组合湮灭、`7×7` 零缺口缝证明、无条件正交半平面稀疏剥离与 `VVB` 矩形清零**：
-   - **`H64v6`（`309,499` 见证）**：通过带权鸽笼 + 512 完备穷举捕获并修复 9 枚 `1/30B` 级罕见漏网核，在 **4 条完整 `2^{36}` 接缝（`274.9B` 个 `7×7` 格局）上达成零缺口 `0` 失败**，双轴带权覆盖率达 `99.9980%`；发现任意大 `N×N → (N-2)×(N-2)` 边带半群在 `N₀ = 10` 的锐利锥混合相变（`N = 11..13` 100% 闭合）；
-   - **单 `t = 0` 有限外部清零**：`5×5` 严格 $L_\infty \ge 5$ 可投递飞船库（`100,000/100,000` 零遗漏）；`11×11`、`14×14` Pitch-3（`|E|=88 < |P|=100, T=8`）与全部 `15×15` 高密度方块/蜂巢/浴盆/空心壳/洋葱阵列 **`21/21` 单 `t=0` 外部 6–10 步全灭**；
-   - **无条件无限长正交半平面 $T = 2$ 稀疏边界剥离**（`y ≤ -1` 全死且 `y = 0` 无 `'111'`，`25,358` 态 `L = 1` 确定性 FST 池 `474 KB` 证书，准备形式化进 Lean 4）；
-   - **`VVB(M, 40)`（$\forall M \ge 1$，常数 `T = 2,214`，28 滑翔机）与 `VVB(26, N)`（$\forall N \ge 1$）无碎片通用全灭**；
-   - **稀薄随机汤精确反应代数与扩张器淬灭**：全部 10 种小灰烬 `Glider + Ash` 精确反应表（`0` 未定态：`Block μ = 0`、`Blinker μ = 7/12`，精确小 $p$ 分支比 `μ_eff(p) = 7/36 + (4331/432)p + O(p²)`）；`p30` Gosper 滑翔机枪遭遇单 Blinker 精确概率为 `2/3` 清除、`1/4` 永久阻塞、`1/12` 反火毁枪；无限平面 $\mathbb{Z}^2$ 滑动窗口上 **`280/280 (100%)` 开关引擎（`BLSE`, `GPSE`, `Noah's Ark`）服从精确泊松指数淬灭 `S(L) ~ exp(-c p³ L)`**！
+1. **零对称全局高阶自修复不可能性重大突破（均已独立零信任验毕，正在导入纯内核 Lean 4）**：
+   - **`no_nonempty_4step_stillLife_any_grid`（零对称全局静物 $T = 4$ 完整 16/16 轨道零-Tseitin LRAT 证书包）**：29 枚前缀无关叶文件（全部 `< 1.91 MB`，310,192 步，非空性已审计），100% 零信任纯 Python 磁盘验毕！
+   - **`no_nonempty_3step_period3_any_grid`（零对称全局周期-3 $T = 3$ 全部 46/46 轨道闭合）**：独创二阶段单调性自举（Stage 1 证明 `p3(101), p3(110), p3(100)` 全部 30/30 轨道 UNSAT $\Rightarrow \forall p, A(p)=1 \to B(p)=1 \land C(p)=1$；Stage 2 将 `p3(111)` 压至 `F=3×3` 23.5 秒全闭合）；
+   - 零对称 `p1 T = 5` 已在仅 5 翻转 `F = +5` 上证伪 3/16 轨道，零对称 `p2 T = 4` 已证伪 `p2(1,0)` 3/10 轨道 + `p2(0,1)` 1/10 轨道；奇偶重入 `odd-D₄ p2 R = 1`：`T = 6, 7, 9` UNSAT vs `T = 8` SAT。
+2. **锐利全局静物 $T=3,4$ 脆弱度四连冠、锐利全局 $p_2$ 2 步脆弱度 $\phi_2^{(p_2)} \ge \rho_{\text{avg}}$ 与 $p_2$ 密度新纪录（100% 独立零-SAT-信任验毕！）**：
+   - 静物 `T = 3`（`51` 权重、`75` 树、`59,661` 叶，已在 Lean 4 内核基准实测 64 路 SIMD `14.58s / 1,062` 叶）与 `T = 4`（`302` 权重、`236` 项 UNSAT）补全 $\phi_1, \phi_2, \phi_3, \phi_4(S) \ge 1 \cdot \rho(S)$ 精确四连冠；
+   - **锐利全局周期-2 2 步脆弱度主突破（24,109/24,109 原始 `B3/S23` DRAT 零-SAT-信任验毕！）**：彻底将 $\phi_2^{(p_2)}$ 由 $0.890$ 推至**精确锐利值 $\phi_2^{(p_2)}(G) \ge 1 \cdot \rho_{\text{avg}}(G) + \tfrac{1}{1024}\,\rho(\text{Osc}_{\text{ctr}}(G))$**（严格超越 $1$ 并定量隔离振荡核亏缺！）；
+   - **全局无周期 $p_2$ 密度上界世界新纪录**：进一步压至 **`67,872,111 / 134,217,728 ≈ 0.505686633`**（独立验毕 `291,317,587` 个 $5\times 5$ 窗口），并精确诊断出 $5\times 5$ 屏障的极小数学阻碍为 `6×6` 格框和乐交换性 $E\cdot S = S\cdot E$！
+3. **全空间组合湮灭、`7×7` 零缺口接缝、无条件正交半平面稀疏剥离与 `VVB` 通用清零**：
+   - **`H64v6`（`309,499` 见证）**：4 条完整 `2^{36}` 接缝（`274.9B` 个 `7×7` 格局）零缺口 `0` 失败；`N×N → (N-2)×(N-2)` 边带半群在 `N₀ = 10` 发现锐利锥混合相变；`15×15` 高密度阵列 `21/21` 单 `t=0` 外部 6–10 步全灭；
+   - **无条件无限长正交半平面 $T = 2$ 稀疏边界剥离**（`25,358` 态 `L = 1` 确定性 FST 池 `474 KB` 证书）；
+   - **`VVB(M, 80) → ∅`（$\forall M \ge 1, 1 \le N \le 80$，常数 `T = 1,521` 无碎片通用清零）**，并发现零间隙 `c = 1` 的 `HZ | VVB` 垂直转换波；
+4. **稀薄随机汤精确 9-灰烬多飞船反应代数与 `1024×1024` 可和动力学**：
+   - `0/944` `Glider + X` 与 `0/1,648` `LWSS + X` 产生任何正交飞船；精确 `O(p⁴)` 展开 `μ_Gl(p) = 7/36 + (1321/144)p + O(p²)`、`μ_LW(p) = 13/30 - (397/900)p + O(p²)`（负斜率！）；`LWSS + Tub`（88/88 撞击、0 飞船出、63.6% 全灭、`E[Δcells] = -1.00`）；`p = 0.5` 自然汤 $2\times 2$ 分支矩阵谱半径 `ρ(M(0.5)) = 0.480754 < 1`；
+   - `1024×1024` 环面 `Bernoulli(p)` 随机汤在 `p = 0.25, 0.50` 下呈严格超线性可和衰减（`α_a = 1.221, 1.281 > 1`），`p = 0.05` 下 `71.1%` 初始方块持续存活至 `t = 6,000`；`p30` Gosper 枪与 `BLSE` 开关引擎在稀薄灰烬气中均服从指数级反火毁伤与淬灭。
 
 ### （C）尚未解决的五大原始开放目标
 
@@ -89,7 +94,7 @@
 
 ---
 
-## 二、目录结构（36 个主模块 / 68 个库文件 / 287 条核心定理）
+## 二、目录结构（39 个主模块 / 71 个库文件 / 315 条核心定理）
 
 ```text
 IceNine/
@@ -97,8 +102,8 @@ IceNine/
 ├── README.md                                # 中文项目总览（本文件）
 ├── lean-toolchain                           # 锁定 Lean 4 工具链版本 (v4.37.1)
 ├── lakefile.toml                            # Lake 构建配置
-├── IceNineLife.lean                         # 库根模块入口（导入全部 36 个主模块）
-├── VerifyAxioms.lean                        # 全部 287 条核心定理的 #print axioms 审计脚本
+├── IceNineLife.lean                         # 库根模块入口（导入全部 39 个主模块）
+├── VerifyAxioms.lean                        # 全部 315 条核心定理的 #print axioms 审计脚本
 ├── docs/
 │   ├── PROOF_OVERVIEW.md                    # 中文详细数学导览与形式化证明总览
 │   └── RESEARCH_LOG.md                      # 自主研究日志、计算实验与死胡同审计
@@ -137,7 +142,10 @@ IceNine/
 │   ├── AperiodicT2NoBirth.lean (+Base/CertA..E) # 零对称零周期 T=2 零出生逐点自愈不可能、全周期静态坍缩与扩张前沿障碍
 │   ├── Period2LRATHealing.lean (+EvenD4T5/OddD4T6 Cert) # 偶 D₄ 零出生、严格 p₂ 双相、T=3 锐度与高 T 对称 p₂ LRAT 证伪
 │   ├── SmallPClusterExpansion.lean          # 全平面 p→0 低密度 |L|≤4 集群精确 10 灰烬分类、T=11 锁相与 |L|=5 滑翔机锐度
-│   └── HalfPlaneControlAndErosion.lean      # 任意半平面 2 步普遍可控、任意抽象域 v≥c/2 侵蚀与 M_{2×2} 角点光速 v=c 侵蚀
+│   ├── HalfPlaneControlAndErosion.lean      # 任意半平面 2 步普遍可控、任意抽象域 v≥c/2 侵蚀与 M_{2×2} 角点光速 v=c 侵蚀
+│   ├── GliderBlockZeroOutput.lean           # 全平面 Glider + Block 零输出完备分类（μ_Block(G) = 0，全 D₄ 与平移）
+│   ├── LwssBlockZeroOutput.lean             # 全平面 LWSS + Block 零输出完备分类（μ_Block(LWSS) = 0，全 80 几何）
+│   └── GliderBlinkerExactRatio.lean         # 全平面 Glider + Blinker 精确亚临界分支比主定理（μ_Blinker(G) = 7/12 < 1）
 └── .github/workflows/
     └── lean_action_ci.yml                   # GitHub Actions 自动编译与公理审计工作流
 ```
@@ -154,7 +162,7 @@ lake env lean VerifyAxioms.lean
 grep -En '\b(sorry|axiom|admit|native_decide|unsafe|implemented_by|extern)\b' IceNineLife.lean IceNineLife/*.lean
 ```
 
-预期全部 **287 条核心定理** 仅依赖 Lean 4 内核标准公理（`[propext, Classical.choice, Quot.sound]` 及其子集），且禁用关键字扫描为零匹配。
+预期全部 **315 条核心定理** 仅依赖 Lean 4 内核标准公理（`[propext, Classical.choice, Quot.sound]` 及其子集），且禁用关键字扫描为零匹配。
 
 ---
 

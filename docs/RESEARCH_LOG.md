@@ -167,3 +167,31 @@
 1. 形式化 **Module #37 `SharpPhi3StillLife.lean`**（全局无周期静物锐利 $\phi_3(S) \ge 1\cdot\rho(S)$）与 **Module #38 `OrthHalfPlaneSparsePeel.lean`**（无条件正交半平面 $T = 2$ 无 `'111'` 稀疏边界剥离）；
 2. 继续推进 `odd-D₄ p2 R = 1 T = 7` LRAT、全局 $p_3$ Elkies $\rho_{\text{avg}} \le 1/2$ 及锐利 $\phi_4(S) \ge \rho(S)$ 的纯内核形式化；
 3. 四条并行原创研究线持续强攻五大开放核心问题：任意 $N\times N \to (N-2)\times(N-2)$ 锥不变式证明、`2^{49}` 全空间 `7×7` 闭合、无条件正交 `Height-3`/`Diag-4` 剥离、一般 `VVB(M,N)` 通用清零、及小 $p$ 随机汤 `|L|=5` 集群与飞船气体临界性。
+
+---
+
+## 七、自主研究推进记录（Modules 37–39 全平面飞船-灰烬亚临界分支比入库与新一轮重大突破）
+
+截至本轮归档，Lean 4 纯核心库已进一步扩展至 **39 个主模块（71 个库文件）/ 315 条全公理审计核心定理**（+3 主模块 / +3 库文件 / +28 条核心定理；零 `sorry`、零 `admit`、零自定义公理、零 `native_decide`、零源码禁用关键字）：
+
+### （一）新增入库 Lean 4 形式化定理（Modules 37–39，+28 条核心定理）
+1. **全平面 `Glider + Block` 零逃逸滑翔机完备分类（`GliderBlockZeroOutput.lean`，$\mu_{\text{Block}}(G) = 0$）**：
+   - 建立安全 SWAR 包围盒单步/多步迭代引擎（`validSwarMasks_mk`, `swarIterSafe_sound`）与全局 $L_\infty \ge 3$ 独立演化分解定理（`step_union_of_Linf3`, `evolve_union_of_Linf3`）；
+   - 证明任意 $D_4$ 方向、任意平移位置下 `Glider + Block` 的远距/擦边错失全时独立演化，以及全部 12 条撞击轨道有限步定型为有界周期-2 灰烬、输出精确 **0** 只逃逸滑翔机（`gliderBlock_hit_all12_settle_zero_gliders`, `gliderBlock_universal_dichotomy`）。
+2. **全平面 `LWSS + Block` 零逃逸飞船完备分类（`LwssBlockZeroOutput.lean`，$\mu_{\text{Block}}(\text{LWSS}) = 0$）**：
+   - 形式化标准轻量级飞船 `LWSS` 4 步平移周期（`lwss_evolve_4`, `lwssPhase_support`），证明全部 **80** 种撞击几何（全 $D_4$ 与平移）有限步内定型为半径 $\le 17$ 的周期-2 有界灰烬、输出精确 **0** 只逃逸飞船（`lwssBlock_hit_all80_settle_zero_ships`, `lwssBlock_universal_dichotomy`）。
+3. **全平面 `Glider + Blinker` 精确亚临界 Galton-Watson 分支比主定理（`GliderBlinkerExactRatio.lean`，$\mu_{\text{Blinker}}(G) = \mathbf{7/12 < 1}$）**：
+   - 发明二分燃料掩码剥离引擎（`swarIterSafeMaskBin_sound`, `swarIterSafeMaskBin_no_forbid`, `encodesBox_peel`）与对角滑移反射对偶（`glider5_flipDiag_eq_evolve2`, `gliderBlinker_flipDiag_duality`），将全部 96 种撞击几何严密归约至 12 条标准水平轨道：10 条输出 0（`d ∈ {-2,-1,0}` 彻底湮灭为 `∅`）、`d = 3` 在 `62×76` SWAR 559 步内精确剥离 2 只相互 $L_\infty \ge 3$ 永久分离滑翔机、`d = 1` 在 `158×140` SWAR 2,608 步内结合解析半平面掩码精确剥离 5 只相互 $L_\infty \ge 3$ 永久分离滑翔机；
+   - 严格证明总输出为精确 `56` 只逃逸滑翔机（`gliderBlinker_exact_ratio_7_12`, `gliderBlinker_universal_dichotomy`），结合首阶灰烬权重 `Block : Blinker = 4 : 2` 严格奠定小 $p$ 随机汤首阶滑翔机亚临界分支比 **`7/36 < 1`** 的形式化基石！
+
+### （二）新一轮独立零-SAT-信任外部验证重大突破（进入纯内核形式化管线）
+- **零对称全局 `p1 T = 4` 完整 LRAT 证书包**：`no_nonempty_4step_stillLife_any_grid` 全部 16/16 轨道闭合（29 枚叶文件均 `< 1.91 MB`，310,192 步，非空性已审计，100% 磁盘零信任验毕）；
+- **零对称全局 `p3 T = 3` 全部 46/46 轨道闭合**：`no_nonempty_3step_period3_any_grid` 通过二阶段单调性自举（`30` 轨道导出 $A=1 \Rightarrow B=1 \land C=1$，继而 `p3(111)` 全闭合）彻底证伪；
+- **锐利全局 $p_2$ 2 步脆弱度 $\phi_2^{(p_2)}(G) \ge 1 \cdot \rho_{\text{avg}}(G) + \tfrac{1}{1024}\,\rho(\text{Osc}_{\text{ctr}}(G))$**：24,109/24,109 原始 `B3/S23` DRAT 零信任验毕；全局 $p_2$ 密度上界压至 **`67,872,111 / 134,217,728 ≈ 0.505686633`** 并锁定 `6×6` 格框和乐阻碍；
+- **Lean 4 64 路 SIMD 纯内核基准实测通过**：`SharpPhi3StillLife` 真实 1,062 叶 `SL_R = 3` 决策树在 Lean 4 内核纯 `rfl` 仅需 **`14.58s`** user，验证了全 75 树（59,661 叶）分片并行的完全可行性；
+- **`VVB(M, 80) → ∅`（常数 `T = 1,521`）+ `HZ | VVB` `c = 1` 零间隙转换波 + `LWSS + Tub`（88/88 零输出）+ `1024×1024` 环面随机汤超线性可和衰减（`α_a = 1.22–1.28 > 1`）**。
+
+### （三）下一阶段即时推进队列
+1. 构建并入库 **Module #40 `SharpPhi3StillLife.lean`**（128 路 SIMD + 8 分片并行，完成全局无周期静物 $\phi_1, \phi_2, \phi_3(S) \ge 1 \cdot \rho(S)$ 锐利三连冠！）；
+2. 构建并入库 **Module #41 `OrthHalfPlaneSparsePeel.lean`**（256 路 SIMD 重构，`< 10s` 纯内核验真 25,358 态正交半平面 $T = 2$ 无 `'111'` 剥离 FST）；
+3. 升级纯内核位打包桶 LRAT 引擎，批量入库 **`GlobalT3Period2Healing.lean`**（36 轨道）、**`GlobalT4StillLife.lean`**（16 轨道）、**`LwssTubZeroOutput.lean`**（88 几何）与 **`SharpPhi2Period2.lean`**！
